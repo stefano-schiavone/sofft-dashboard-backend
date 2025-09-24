@@ -13,7 +13,6 @@ import lombok.*;
 public class Person {
 
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "uuid")
   @Setter(AccessLevel.NONE)
   private String uuid = UUID.randomUUID().toString();

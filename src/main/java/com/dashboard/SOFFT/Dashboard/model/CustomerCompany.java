@@ -14,9 +14,8 @@ import lombok.*;
 public class CustomerCompany {
 
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  @Column(name = "uuid")
   @Setter(AccessLevel.NONE)
+  @Column(name = "uuid", nullable = false, unique = true, updatable = false)
   private String uuid = UUID.randomUUID().toString();
 
   @Column(name = "name", nullable = false, length = 60)
@@ -27,13 +26,15 @@ public class CustomerCompany {
 
   // Simplified ID
   @Column(name = "companyContactId")
-  private int companyContactId;
+  private Integer companyContactId;
 
   // One CustomerCompany can have many Addresses
-  @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
+  @OneToMany(fetch = FetchType.LAZY)
+  @JoinColumn(name = "addresses_uuid", nullable = false)
   private List<Address> addresses;
 
   // One CustomerCompany can have many Persons
-  @OneToMany(mappedBy = "company", cascade = CascadeType.ALL, orphanRemoval = true)
+  @OneToMany(fetch = FetchType.LAZY)
+  @JoinColumn(name = "persons_uuid", nullable = false)
   private List<Person> persons;
 }
