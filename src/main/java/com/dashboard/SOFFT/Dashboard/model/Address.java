@@ -8,18 +8,16 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 @Builder
 public class Address {
 
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  @Column(name = "contactAddressId")
   @Setter(AccessLevel.NONE)
-  private Integer contactAddressId;
-
-  @Column(name = "uuid", nullable = false, length = 100, unique = true)
+  @Column(name = "uuid", nullable = false, unique = true, updatable = false)
   private String uuid;
+
+  @Column(name = "contactAddressId")
+  private Integer contactAddressId;
 
   @Column(name = "companyName", nullable = false, length = 50)
   private String companyName;
