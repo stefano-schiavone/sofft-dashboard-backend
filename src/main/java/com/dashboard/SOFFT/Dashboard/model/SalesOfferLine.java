@@ -10,10 +10,12 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class SalesOfferLine {
 
   @Id
+  @Builder.Default
   @Setter(AccessLevel.NONE)
   @Column(name = "uuid", nullable = false, unique = true, updatable = false)
   private String uuid = UUID.randomUUID().toString();
@@ -47,7 +49,7 @@ public class SalesOfferLine {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "crossSellProducts_uuid", referencedColumnName = "uuid")
-  private CrossSellProducts crossSellProducts;
+  private CrossSellProduct crossSellProducts;
 
   @Column(name = "ticketId")
   private Integer ticketId;

@@ -9,10 +9,12 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor // Needed for JPA
+@AllArgsConstructor
 @Builder
 public class Person {
 
   @Id
+  @Builder.Default
   @Column(name = "uuid")
   @Setter(AccessLevel.NONE)
   private String uuid = UUID.randomUUID().toString();

@@ -1,5 +1,7 @@
 package com.dashboard.SOFFT.Dashboard.model;
 
+import java.util.UUID;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -8,13 +10,15 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class Address {
 
   @Id
+  @Builder.Default
   @Setter(AccessLevel.NONE)
   @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-  private String uuid;
+  private String uuid = UUID.randomUUID().toString();
 
   @Column(name = "contactAddressId")
   private Integer contactAddressId;
