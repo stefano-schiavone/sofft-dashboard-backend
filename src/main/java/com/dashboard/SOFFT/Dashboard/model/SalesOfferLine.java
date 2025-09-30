@@ -10,7 +10,7 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor
-@Builder
+@AllArgsConstructor
 public class SalesOfferLine {
 
   @Id
@@ -47,7 +47,7 @@ public class SalesOfferLine {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "crossSellProducts_uuid", referencedColumnName = "uuid")
-  private CrossSellProducts crossSellProducts;
+  private CrossSellProduct crossSellProducts;
 
   @Column(name = "ticketId")
   private Integer ticketId;

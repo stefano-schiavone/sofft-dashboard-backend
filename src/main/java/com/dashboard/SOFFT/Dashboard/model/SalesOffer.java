@@ -1,6 +1,7 @@
 package com.dashboard.SOFFT.Dashboard.model;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.*;
@@ -10,7 +11,7 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor
-@Builder
+@AllArgsConstructor
 public class SalesOffer {
 
   @Id
@@ -34,7 +35,7 @@ public class SalesOffer {
   private String currency;
 
   @Column(name = "exchangeRate", precision = 18, scale = 6)
-  private Double exchangeRate;
+  private BigDecimal exchangeRate;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "discount_uuid", referencedColumnName = "uuid")

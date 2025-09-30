@@ -9,7 +9,7 @@ import lombok.*;
 @Getter
 @Setter
 @NoArgsConstructor // Needed for JPA
-@Builder
+@AllArgsConstructor
 public class Price {
 
   @Id
