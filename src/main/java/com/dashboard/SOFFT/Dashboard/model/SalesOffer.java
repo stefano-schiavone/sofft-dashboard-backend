@@ -1,7 +1,6 @@
 package com.dashboard.SOFFT.Dashboard.model;
 
 import jakarta.persistence.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -13,11 +12,9 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class SalesOffer {
 
   @Id
-  @Builder.Default
   @Setter(AccessLevel.NONE)
   @Column(name = "uuid", nullable = false, unique = true, updatable = false)
   private String uuid = UUID.randomUUID().toString();

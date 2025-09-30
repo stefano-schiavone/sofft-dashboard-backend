@@ -10,11 +10,9 @@ import lombok.*;
 @Setter
 @NoArgsConstructor // Needed for JPA
 @AllArgsConstructor
-@Builder
 public class Price {
 
   @Id
-  @Builder.Default
   @Setter(AccessLevel.NONE)
   @Column(name = "uuid", nullable = false, unique = true, updatable = false)
   private String uuid = UUID.randomUUID().toString();

@@ -11,11 +11,9 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class SalesOfferOrder {
 
   @Id
-  @Builder.Default
   @Setter(AccessLevel.NONE)
   @Column(name = "orderId", nullable = false, unique = true, updatable = false)
   private String orderId = UUID.randomUUID().toString();
