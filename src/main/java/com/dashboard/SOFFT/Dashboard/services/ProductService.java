@@ -1,6 +1,7 @@
 package com.dashboard.SOFFT.Dashboard.services;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
@@ -22,8 +23,10 @@ public class ProductService implements IProductService {
         return productRepository.findAll();
     }
 
-    public Product getById(String id) {
+    public Product getById(UUID id) {
         Product returnProduct = productRepository.getReferenceById(id);
         return returnProduct;
     }
+
+    
 }
