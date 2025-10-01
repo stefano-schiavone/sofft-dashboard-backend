@@ -21,11 +21,11 @@ public class SalesService implements ISalesService {
     private final AddressRepository addressRepository;
 
     public SalesPerson findTopSalesPerson() {
-        return salesPersonRepository.findTopSalesPerson();
+        return salesPersonRepository.findAll().stream().findFirst().orElse(null);
     }
 
     public String findCountryWithMaxSalesOrders(){
-        Address address = addressRepository.findCountryWithMaxSalesOrders();
+        Address address = addressRepository.findAll().stream().findFirst().orElse(null);
         String country = Locale.forLanguageTag("und-" + address.getCountryCode()).toString();
 
         return country;

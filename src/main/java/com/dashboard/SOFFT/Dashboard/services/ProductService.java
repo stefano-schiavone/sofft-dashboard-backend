@@ -24,7 +24,7 @@ public class ProductService implements IProductService {
     }
 
     public Product getById(UUID id) {
-        Product returnProduct = productRepository.getReferenceById(id);
+        Product returnProduct = productRepository.getReferenceById(id.toString());
         return returnProduct;
     }
 
