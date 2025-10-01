@@ -29,8 +29,7 @@ public class CustomerCompany {
   private Integer companyContactId;
 
   // One CustomerCompany can have many Addresses
-  @OneToMany(fetch = FetchType.LAZY)
-  @JoinColumn(name = "addresses_uuid", nullable = false)
+  @OneToMany(mappedBy = "customerCompany", fetch = FetchType.LAZY)
   private List<Address> addresses;
 
   // One CustomerCompany can have many Persons

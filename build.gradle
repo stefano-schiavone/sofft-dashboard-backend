@@ -23,7 +23,12 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
-	// Database driver
+	implementation 'net.datafaker:datafaker:2.3.0'
+
+	// Database driver (choose your DB)
+	// runtimeOnly 'mysql:mysql-connector-j'         // MySQL
+	// runtimeOnly 'org.postgresql:postgresql'       // PostgreSQL (alternative)
+	// runtimeOnly 'com.h2database:h2'               // H2 (in-memory, great for testing)
 	runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc' // MSSQL 
 
 	// Lombok

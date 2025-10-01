@@ -40,4 +40,8 @@ public class Address {
 
   @Column(name = "type")
   private Integer type;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "customer_company_uuid", nullable = true)
+  private CustomerCompany customerCompany;
 }
