@@ -3,7 +3,6 @@ package com.dashboard.SOFFT.Dashboard.controllers;
 import com.dashboard.SOFFT.Dashboard.dto.AuthRequest;
 import com.dashboard.SOFFT.Dashboard.dto.AuthResponse;
 import com.dashboard.SOFFT.Dashboard.model.Users;
-import com.dashboard.SOFFT.Dashboard.services.UserManagmentService;
 import com.dashboard.SOFFT.Dashboard.services.interfaces.IUserManagmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
