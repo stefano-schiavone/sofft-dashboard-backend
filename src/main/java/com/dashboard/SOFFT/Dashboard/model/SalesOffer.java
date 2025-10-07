@@ -51,7 +51,7 @@ public class SalesOffer {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "salesPerson_uuid", referencedColumnName = "uuid")
-  private Person salesPerson;
+  private SalesPerson salesPerson;
 
   @Column(name = "createdAt")
   private LocalDateTime createdAt;

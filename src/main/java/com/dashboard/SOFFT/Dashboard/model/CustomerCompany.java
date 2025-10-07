@@ -33,7 +33,7 @@ public class CustomerCompany {
   private List<Address> addresses;
 
   // One CustomerCompany can have many Persons
-  @OneToMany(fetch = FetchType.LAZY)
+  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
   @JoinColumn(name = "persons_uuid", nullable = false)
   private List<Person> persons;
 }

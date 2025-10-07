@@ -59,10 +59,6 @@ public class SalesOfferLine {
   @JoinColumn(name = "customerCompany_uuid", referencedColumnName = "uuid")
   private CustomerCompany customerCompany;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "salesPersons_uuid", referencedColumnName = "uuid")
-  private Person salesPerson;
-
   @Column(name = "createdAt")
   private LocalDateTime createdAt;
 

@@ -21,7 +21,7 @@ public class SalesService implements ISalesService {
     private final AddressRepository addressRepository;
 
     public SalesPerson findTopSalesPerson() {
-        return salesPersonRepository.findAll().stream().findFirst().orElse(null);
+        return salesPersonRepository.findTopSalesPerson();
     }
 
     public String findCountryWithMaxSalesOrders(){
