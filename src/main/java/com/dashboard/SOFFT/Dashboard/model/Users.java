@@ -1,7 +1,15 @@
 package com.dashboard.SOFFT.Dashboard.model;
 
 import jakarta.persistence.*;
+
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
+
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
 import lombok.*;
 
 @Entity
@@ -10,7 +18,7 @@ import lombok.*;
 @Setter
 @NoArgsConstructor 
 @AllArgsConstructor
-public class Users {
+public class Users implements UserDetails{
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;   
@@ -19,5 +27,15 @@ public class Users {
     private String email;
 
     @Column(name = "password", nullable = false)
-    private String password; 
+    private String password;
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("USER_ROLE"));
+    }
+
+    @Override
+    public String getUsername() {
+        return email;
+    } 
 }
