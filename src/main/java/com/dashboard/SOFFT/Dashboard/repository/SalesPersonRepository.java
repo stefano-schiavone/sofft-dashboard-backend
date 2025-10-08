@@ -2,6 +2,7 @@ package com.dashboard.SOFFT.Dashboard.repository;
 
 import com.dashboard.SOFFT.Dashboard.model.SalesPerson;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,7 +20,9 @@ public interface SalesPersonRepository extends JpaRepository<SalesPerson, UUID>{
                     "   GROUP BY sales_person_uuid " +
                     ") AS offer_counts ON sp.uuid = offer_counts.sales_person_uuid " +
                     "ORDER BY offer_counts.offer_count DESC",
-       nativeQuery = true) 
+                     nativeQuery = true) 
             SalesPerson findTopSalesPerson();
+
+        List<SalesPerson> findAllByOrderByNameAsc();
 
 }

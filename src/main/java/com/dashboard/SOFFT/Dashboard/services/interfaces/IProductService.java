@@ -7,6 +7,7 @@ import com.dashboard.SOFFT.Dashboard.model.Product;
 
 public interface IProductService {
     List<Product> get();
-
+    List<String> getDistinctBrands();
+    List<Object[]> getModelCountsByBrand(String brand);
     Product getById(UUID id);
 }
