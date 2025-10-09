@@ -8,7 +8,7 @@ import lombok.*;
 @Table(name = "price")
 @Getter
 @Setter
-@NoArgsConstructor // Needed for JPA
+@NoArgsConstructor 
 @AllArgsConstructor
 public class Price {
 
@@ -22,4 +22,5 @@ public class Price {
 
   @Column(name = "amount")
   private Double amount;
+
 }
