@@ -14,6 +14,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import static org.springframework.security.config.Customizer.withDefaults;
 
 import com.dashboard.SOFFT.Dashboard.filters.JwtAuthenticationFilter;
 import com.dashboard.SOFFT.Dashboard.services.interfaces.IUserManagmentService;
@@ -30,6 +31,7 @@ public class SecurityConfig {
     private final IUserManagmentService userManagmentService;
     private final PasswordEncoder passwordEncoder;
 
+    @SuppressWarnings("deprecation")
     @Bean
     public AuthenticationProvider authenticationProvider(){
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
@@ -53,6 +55,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/sales/top-seller").permitAll()
                 .anyRequest().authenticated()
             )
+            .cors(withDefaults())
             .authenticationProvider(authenticationProvider())
             .addFilterBefore(jwtAuthentificationFilter, UsernamePasswordAuthenticationFilter.class);
 
