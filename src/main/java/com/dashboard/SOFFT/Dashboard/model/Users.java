@@ -21,13 +21,22 @@ import lombok.*;
 public class Users implements UserDetails{
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private UUID id;   
+    private UUID id;
+
+    @Column(name = "full_name", nullable = false)
+    private String fullName;
 
     @Column(name = "email", nullable = false, unique = true, length = 50)
     private String email;
 
     @Column(name = "password", nullable = false)
     private String password;
+
+    public Users(String fullName, String email, String password){
+        this.fullName = fullName;
+        this.email = email;
+        this.password = password;
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
