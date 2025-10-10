@@ -35,13 +35,14 @@ public class JwtService {
 
     public boolean isTokenValid(String token, UserDetails userDetails){
         final String userName = extractUserName(token);
-        return (userName.equals(userDetails.getPassword())) && isTokenExpired(token);
+        return (userName.equals(userDetails.getUsername())) && !isTokenExpired(token);
     }
 
     private <T> T extractClaim(String token, Function<Claims, T> claimsResolvers) {
       final Claims claims = extractAllClaims(token);
       return claimsResolvers.apply(claims);
     }
+
 
     private String generateToken(Map<String, Object> extraClaims, UserDetails userDetails) {
         return Jwts

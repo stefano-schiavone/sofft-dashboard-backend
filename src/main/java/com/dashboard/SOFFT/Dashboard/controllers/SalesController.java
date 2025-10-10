@@ -14,17 +14,18 @@ import lombok.AllArgsConstructor;
 @RestController
 @RequestMapping("/sales")
 @AllArgsConstructor
-@PreAuthorize("hasRole('USER_ROLE')")
 public class SalesController {
     private final ISalesService salesService;
 
     @GetMapping("/top-seller")
+    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<SalesPerson> getTopSeller(){
         SalesPerson returnSeller = salesService.findTopSalesPerson();
         return ResponseEntity.ok(returnSeller);
     }
 
     @GetMapping("/top-country")
+    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<String> getTopCountry() {
         String country = salesService.findCountryWithMaxSalesOrders();
         return ResponseEntity.ok(country);

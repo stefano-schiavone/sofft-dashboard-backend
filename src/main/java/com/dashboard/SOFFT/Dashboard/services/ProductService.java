@@ -36,6 +36,7 @@ public class ProductService implements IProductService {
                     .sorted(Comparator.comparing(String::toString, String.CASE_INSENSITIVE_ORDER))
                     .collect(Collectors.toList());
         }
+        
     public Product getById(UUID id) {
         Product returnProduct = productRepository.getReferenceById(id.toString());
         return returnProduct;

@@ -28,6 +28,5 @@ public class AuthenticationService {
 
         var jwt = jwtService.generateToken(user);
         return JwtAuthenticationResponse.builder().token(jwt).build();
-
     }
 }
