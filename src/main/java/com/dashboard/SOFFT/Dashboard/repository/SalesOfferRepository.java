@@ -1,9 +1,11 @@
 package com.dashboard.SOFFT.Dashboard.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import com.dashboard.SOFFT.Dashboard.model.SalesOffer;
 
@@ -49,4 +51,13 @@ public interface SalesOfferRepository extends JpaRepository<SalesOffer, UUID> {
            ORDER BY MONTH(o.createdAt)
            """)
     List<Object[]> offersPerMonth(String salesmanId);
+
+       @Query("""
+       SELECT COUNT(o)
+       FROM SalesOffer o
+       WHERE (:startDate IS NULL OR o.createdAt >= :startDate)
+       AND (:endDate IS NULL OR o.createdAt <= :endDate)
+       """)
+       long countOffersByDateRange(@Param("startDate") LocalDateTime startDate,
+                                   @Param("endDate") LocalDateTime endDate);
 }
