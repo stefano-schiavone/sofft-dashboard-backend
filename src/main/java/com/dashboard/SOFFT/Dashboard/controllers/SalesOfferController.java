@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import com.dashboard.SOFFT.Dashboard.dto.CompanyMonthlyOffers;
 import com.dashboard.SOFFT.Dashboard.dto.SalesmanStatsDto;
 import com.dashboard.SOFFT.Dashboard.services.interfaces.ISalesOfferService;
 
@@ -28,5 +29,18 @@ public class SalesOfferController {
     @PreAuthorize("hasRole('USER')")
     public ResponseEntity<List<Object[]>> getOffersTrend(@PathVariable UUID uuid) {
         return ResponseEntity.ok(service.getOffersTrend(uuid));
+    }
+
+    @GetMapping("/offers-by-country")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<List<Object[]>> getSalesOfferPerCompanyByCountry(@RequestParam String countryCode) {
+        return ResponseEntity.ok(service.getSalesOffersPerCompanyByCountry(countryCode));
+    }
+
+    @GetMapping("/offers-per-month-by-country")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<List<CompanyMonthlyOffers>> getSalesOffersPerMonthByCountry(@RequestParam String countryCode) {
+        List<CompanyMonthlyOffers> offers = service.getSalesOffersPerCompanyPerMonth(countryCode);
+        return ResponseEntity.ok(offers);
     }
 }
