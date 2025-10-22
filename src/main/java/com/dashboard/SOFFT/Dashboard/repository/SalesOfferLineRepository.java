@@ -11,12 +11,15 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface SalesOfferLineRepository extends JpaRepository<SalesOfferLine, String> {
-    @Query("""
-    SELECT COUNT(l)
-    FROM SalesOfferLine l
-    WHERE (:startDate IS NULL OR l.createdAt >= :startDate)
-      AND (:endDate IS NULL OR l.createdAt <= :endDate)
-""")
-long countLinesByDateRange(@Param("startDate") LocalDateTime startDate,
-                           @Param("endDate") LocalDateTime endDate);
+    @Query(
+      value = """
+      SELECT COUNT(*) 
+      FROM sales_offer_line 
+      WHERE (:startDate IS NULL OR created_at >= :startDate)
+        AND (:endDate IS NULL OR created_at <= :endDate)
+      """,
+      nativeQuery = true
+    )
+    long countLinesByDateRange(@Param("startDate") LocalDateTime startDate,
+                              @Param("endDate") LocalDateTime endDate);
 }

@@ -52,12 +52,33 @@ public interface SalesOfferRepository extends JpaRepository<SalesOffer, UUID> {
            """)
     List<Object[]> offersPerMonth(String salesmanId);
 
-       @Query("""
-       SELECT COUNT(o)
-       FROM SalesOffer o
-       WHERE (:startDate IS NULL OR o.createdAt >= :startDate)
-       AND (:endDate IS NULL OR o.createdAt <= :endDate)
-       """)
+       @Query(
+              value = """
+              SELECT COUNT(*) 
+              FROM sales_offer 
+              WHERE (:startDate IS NULL OR created_at >= :startDate)
+              AND (:endDate IS NULL OR created_at <= :endDate)
+              """,
+              nativeQuery = true
+              )
        long countOffersByDateRange(@Param("startDate") LocalDateTime startDate,
                                    @Param("endDate") LocalDateTime endDate);
+
+       @Query(
+              value = """
+              SELECT 
+                     FORMAT(created_at, 'yyyy-MM') AS month,
+                     COUNT(*) AS totalOffers
+              FROM sales_offer
+              WHERE (:startDate IS NULL OR created_at >= :startDate)
+              AND (:endDate IS NULL OR created_at <= :endDate)
+              GROUP BY FORMAT(created_at, 'yyyy-MM')
+              ORDER BY month
+              """,
+              nativeQuery = true
+              )
+              List<Object[]> countOffersGroupedByMonth(
+                     @Param("startDate") LocalDateTime startDate,
+                     @Param("endDate") LocalDateTime endDate
+              );
 }
