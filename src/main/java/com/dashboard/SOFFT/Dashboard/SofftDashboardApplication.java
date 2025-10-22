@@ -3,11 +3,7 @@ package com.dashboard.SOFFT.Dashboard;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.security.SecurityProperties.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import com.dashboard.SOFFT.Dashboard.model.Users;
-import com.dashboard.SOFFT.Dashboard.repository.UsersRepository;
 
 import lombok.AllArgsConstructor;
 
@@ -16,7 +12,6 @@ import lombok.AllArgsConstructor;
 public class SofftDashboardApplication implements CommandLineRunner {
 
     private final PasswordEncoder passwordEncoder;
-    private final UsersRepository usersRepository;
 
     public static void main(String[] args) {
         SpringApplication.run(SofftDashboardApplication.class, args);
