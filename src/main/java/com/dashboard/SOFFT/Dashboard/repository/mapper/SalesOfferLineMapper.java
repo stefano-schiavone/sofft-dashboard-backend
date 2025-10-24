@@ -6,15 +6,18 @@ import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
 /** Maps between SalesOfferLine (model) and SalesOfferLineEntity (JPA entity) */
+// BUG: Doesn't include Product, it would be a circular dependancy
+// NOTE: If needed, map the ID
 @Mapper(
     componentModel = "spring",
     uses = {
-      ProductMapper.class,
+      // ProductMapper.class,
       PriceMapper.class,
       DeliveryMapper.class,
       CrossSellProductMapper.class,
       CustomerCompanyMapper.class,
-      PriceBreakdownMapper.class
+      PriceBreakdownMapper.class,
+      DiscountMapper.class
     })
 public interface SalesOfferLineMapper {
 
