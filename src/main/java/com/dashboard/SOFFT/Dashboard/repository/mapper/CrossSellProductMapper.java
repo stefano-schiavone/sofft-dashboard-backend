@@ -8,8 +8,11 @@ import org.mapstruct.factory.Mappers;
 /** Maps between CrossSellProduct (model) and CrossSellProductEntity (JPA entity) */
 @Mapper(
     componentModel = "spring",
-    uses = {PriceMapper.class, SalesOfferLineMapper.class} // nested mapping
-    )
+    // BUG: It doesn't include SalesOfferLine
+    // NOTE: Map ID if needed (Maybe)
+    uses = {PriceMapper.class, DiscountMapper.class
+      // SalesOfferLineMapper.class
+    })
 public interface CrossSellProductMapper {
 
   CrossSellProductMapper INSTANCE = Mappers.getMapper(CrossSellProductMapper.class);
