@@ -44,6 +44,13 @@ public class SalesOfferService implements ISalesOfferService {
     }
 
     @Override
+    public String getTopCountryWithMostOffers() {
+        List<Object[]> results = repo.countOffersPerCountry();
+        if (results.isEmpty()) return null;
+        return (String) results.get(0)[0];
+    }
+
+    @Override
     public List<Object[]> getSalesOffersPerCompanyByCountry(String countryCode) {
         return repo.countSalesOffersPerCompanyByCountry(countryCode);
     }

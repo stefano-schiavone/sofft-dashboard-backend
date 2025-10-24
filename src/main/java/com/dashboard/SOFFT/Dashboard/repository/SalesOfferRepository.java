@@ -52,6 +52,17 @@ public interface SalesOfferRepository extends JpaRepository<SalesOffer, UUID> {
            """)
     List<Object[]> offersPerMonth(String salesmanId);
 
+	// count offers per country
+	@Query("""
+		SELECT a.countryCode, COUNT(s) 
+		FROM SalesOffer s
+		JOIN s.customerCompany c
+		JOIN c.addresses a
+		GROUP BY a.countryCode
+		ORDER BY COUNT(s) DESC
+	""")
+	List<Object[]> countOffersPerCountry();
+
 	// count sales offers per company by country
 	@Query("""
 			SELECT c.name, MONTH(s.createdAt), COUNT(s)
