@@ -1,10 +1,8 @@
 package com.dashboard.SOFFT.Dashboard.repository;
 
-import com.dashboard.SOFFT.Dashboard.model.Seller;
+import com.dashboard.SOFFT.Dashboard.repository.entity.SellerEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface SellerRepository extends JpaRepository<Seller, String> {
-
-}
+public interface SellerRepository extends JpaRepository<SellerEntity, String> {}
