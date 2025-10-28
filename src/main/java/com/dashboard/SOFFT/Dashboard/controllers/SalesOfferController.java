@@ -31,6 +31,13 @@ public class SalesOfferController {
         return ResponseEntity.ok(service.getOffersTrend(uuid));
     }
 
+    @GetMapping("/top-country-offers")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<String> getTopCountryWithMostOffers() {
+        String country = service.getTopCountryWithMostOffers();
+        return ResponseEntity.ok(country);
+    }
+
     @GetMapping("/offers-by-country")
     @PreAuthorize("hasRole('USER')")
     public ResponseEntity<List<Object[]>> getSalesOfferPerCompanyByCountry(@RequestParam String countryCode) {
