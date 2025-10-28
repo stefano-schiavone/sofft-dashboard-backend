@@ -1,16 +1,14 @@
 package com.dashboard.SOFFT.Dashboard.repository;
 
-import com.dashboard.SOFFT.Dashboard.model.SalesOfferLine;
-
+import com.dashboard.SOFFT.Dashboard.repository.entity.SalesOfferLineEntity;
 import java.time.LocalDateTime;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface SalesOfferLineRepository extends JpaRepository<SalesOfferLine, String> {
+public interface SalesOfferLineRepository extends JpaRepository<SalesOfferLineEntity, String> {
     @Query(
       value = """
       SELECT COUNT(*) 

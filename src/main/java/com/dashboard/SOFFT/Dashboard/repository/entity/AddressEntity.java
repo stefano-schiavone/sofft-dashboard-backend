@@ -1,0 +1,46 @@
+package com.dashboard.SOFFT.Dashboard.repository.entity;
+
+import jakarta.persistence.*;
+import java.util.UUID;
+import lombok.*;
+
+@Entity
+@Table(name = "address")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class AddressEntity {
+
+  @Id
+  @Column(name = "uuid", nullable = false, unique = true, updatable = false)
+  private String uuid = UUID.randomUUID().toString();
+
+  @Column(name = "contactAddressId")
+  private Integer contactAddressId;
+
+  @Column(name = "companyName", nullable = false, length = 50)
+  private String companyName;
+
+  @Column(name = "countryCode", length = 5)
+  private String countryCode;
+
+  @Column(name = "city", length = 50)
+  private String city;
+
+  @Column(name = "street", length = 60)
+  private String street;
+
+  @Column(name = "zipCode", length = 10)
+  private String zipCode;
+
+  @Column(name = "area", length = 10)
+  private String area;
+
+  @Column(name = "type")
+  private Integer type;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "customer_company_uuid", nullable = true)
+  private CustomerCompanyEntity customerCompany;
+}

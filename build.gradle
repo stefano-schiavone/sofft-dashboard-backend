@@ -30,14 +30,16 @@ dependencies {
 	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
 	implementation 'org.apache.commons:commons-lang3:3.14.0'
 
-
-	implementation 'net.datafaker:datafaker:2.3.0'
-
 	// Database driver (choose your DB)
 	// runtimeOnly 'mysql:mysql-connector-j'         // MySQL
 	// runtimeOnly 'org.postgresql:postgresql'       // PostgreSQL (alternative)
 	// runtimeOnly 'com.h2database:h2'               // H2 (in-memory, great for testing)
 	runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc' // MSSQL 
+
+   // Model-Entity Mapping
+   implementation 'org.mapstruct:mapstruct:1.6.2'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
+    compileOnly 'org.projectlombok:lombok'
 
 	// Lombok
 	implementation 'org.projectlombok:lombok'

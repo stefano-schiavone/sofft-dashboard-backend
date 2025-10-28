@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+
+import com.dashboard.SOFFT.Dashboard.dto.CompanyMonthlyOffers;
 import com.dashboard.SOFFT.Dashboard.dto.SalesmanStatsDto;
 import com.dashboard.SOFFT.Dashboard.repository.SalesOfferRepository;
 import com.dashboard.SOFFT.Dashboard.services.interfaces.ISalesOfferService;
@@ -39,5 +41,15 @@ public class SalesOfferService implements ISalesOfferService {
     public List<Object[]> getOffersTrend(UUID salesmanId) {
         String id = salesmanId.toString();
         return repo.offersPerMonth(id);
+    }
+
+    @Override
+    public List<Object[]> getSalesOffersPerCompanyByCountry(String countryCode) {
+        return repo.countSalesOffersPerCompanyByCountry(countryCode);
+    }
+
+    @Override
+    public List<CompanyMonthlyOffers> getSalesOffersPerCompanyPerMonth(String countryCode) {
+        return repo.countSalesOffersPerCompanyPerMonth(countryCode);
     }
 }

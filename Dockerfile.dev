@@ -1,0 +1,33 @@
+# --- Stage 1: Build the JAR file ---
+FROM gradle:8.5-jdk21-alpine AS builder
+
+# Set working directory inside the container
+WORKDIR /backend
+
+# Copy only Gradle-related files first (for build caching)
+COPY build.gradle settings.gradle ./
+COPY gradle gradle
+COPY gradlew gradlew.bat ./
+
+# Download dependencies (so they get cached)
+RUN ./gradlew build -x test || return 0
+
+# Copy the rest of the source code
+COPY . .
+
+# Build the actual project
+RUN ./gradlew clean bootJar -x test
+
+# --- Stage 2: Run the Spring Boot app ---
+FROM eclipse-temurin:21-jdk-alpine
+
+WORKDIR /backend
+
+# Copy built JAR file from builder stage
+COPY --from=builder /backend/build/libs/*.jar app.jar
+
+# Expose Spring Boot's default port
+EXPOSE 9090
+
+# Run the app
+ENTRYPOINT ["java", "-jar", "app.jar"]
