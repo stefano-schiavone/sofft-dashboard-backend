@@ -63,7 +63,7 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
   List<Object[]> offersPerMonth(String salesmanId);
 
 
-  // 🔹 offers per country
+  //  offers per country
   @Query(
       """
       SELECT a.countryCode, COUNT(o)
@@ -74,7 +74,7 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
       """)
   List<Object[]> countOffersPerCountry();
 
-  // 🔹 offers per company per month (mapped to DTO)
+  // offers per company per month (mapped to DTO)
   @Query(
 """
     SELECT new com.dashboard.SOFFT.Dashboard.dto.CompanyMonthlyOffers(
@@ -206,4 +206,108 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
                      @Param("startDate") LocalDateTime startDate,
                      @Param("endDate") LocalDateTime endDate
               );
+
+
+
+       //For the OFFERS KPI DASHBOARD
+       // List latest offers 
+       @Query(value = """
+              SELECT TOP (:limit)
+                     so.uuid,
+                     so.reference_id,
+                     c.name AS customer_name,
+                     sp.name AS sales_person_name,
+                     so.status,
+                     so.expires_at,
+                     p.amount AS total_value,
+                     so.currency
+              FROM sales_offer so
+              JOIN customer_company c ON c.uuid = so.customer_company_uuid
+              JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+              JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+              ORDER BY so.created_at DESC
+              """, nativeQuery = true)
+       List<Object[]> findLatestOffers(@Param("limit") int limit);
+
+       // accepted tot value (last 30 days)
+      @Query(value = """
+              SELECT COALESCE(SUM(p.amount), 0)
+              FROM sales_offer so
+              JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+              WHERE so.status = 3
+              AND so.created_at >= DATEADD(DAY, -30, GETDATE())
+              """, nativeQuery = true)
+       Double sumAcceptedLast30Days();
+
+       // offers sent count (last 30 days)
+       @Query(value = """
+              SELECT COUNT(*)
+              FROM sales_offer so
+              WHERE so.status = 2
+              AND so.created_at >= DATEADD(DAY, -30, GETDATE())
+              """, nativeQuery = true)
+       Long countSentLast30Days();
+
+       // accepted count (last 30 days)
+       @Query(value = """
+              SELECT COUNT(*)
+              FROM sales_offer so
+              WHERE so.status = 3
+              AND so.created_at >= DATEADD(DAY, -30, GETDATE())
+              """, nativeQuery = true)
+       Long countAcceptedLast30Days();
+
+       // average time to close for accepted offers
+       @Query(value = """
+              SELECT AVG(DATEDIFF(DAY, so.created_at, so.updated_at))
+              FROM sales_offer so
+              WHERE so.status = 3
+              """, nativeQuery = true)
+       Double avgDaysToCloseAccepted();
+
+       // top sales rep 
+       @Query(value = """
+              SELECT TOP 1
+                     sp.name AS sales_person_name,
+                     SUM(p.amount) AS total
+              FROM sales_offer so
+              JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+              JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+              WHERE so.status = 3
+              AND so.created_at >= DATEADD(DAY, -30, GETDATE())
+              GROUP BY sp.name
+              ORDER BY total DESC
+              """, nativeQuery = true)
+       List<Object[]> topSalesRepAcceptedLast30d();
+
+       // revenue by sales rep ( accepted)
+       @Query(value = """
+              SELECT sp.name AS sales_person_name,
+                     SUM(p.amount) AS total
+              FROM sales_offer so
+              JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+              JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+              WHERE so.status = 3
+              AND so.created_at >= DATEADD(DAY, -30, GETDATE())
+              GROUP BY sp.name
+              ORDER BY total DESC
+              """, nativeQuery = true)
+       List<Object[]> revenueBySalesRepLast30d();
+
+       // sent vs Accepted per month (last 6 months)
+       @Query(value = """
+              WITH months AS (
+              SELECT FORMAT(DATEADD(MONTH, -n, CAST(GETDATE() AS date)), 'yyyy-MM') AS ym
+              FROM (VALUES (0),(1),(2),(3),(4),(5)) AS t(n)
+              )
+              SELECT m.ym AS month,
+                     (SELECT COUNT(*) FROM sales_offer s
+                     WHERE FORMAT(s.created_at, 'yyyy-MM') = m.ym AND s.status = 2) AS sent,
+                     (SELECT COUNT(*) FROM sales_offer s
+                     WHERE FORMAT(s.created_at, 'yyyy-MM') = m.ym AND s.status = 3) AS accepted
+              FROM months m
+              ORDER BY m.ym
+              """, nativeQuery = true)
+       List<Object[]> sentVsAcceptedLast6Months();
+
 }

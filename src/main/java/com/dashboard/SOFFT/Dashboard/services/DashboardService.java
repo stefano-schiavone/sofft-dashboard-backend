@@ -95,7 +95,7 @@ public class DashboardService {
     }
 
     public DashboardData getDashboardData() {
-        LocalDateTime start = LocalDateTime.now().minusWeeks(14); // last 14 weeks
+        LocalDateTime start = LocalDateTime.now().minusWeeks(14); 
         LocalDateTime end = LocalDateTime.now();
 
         List<WeeklyData> weekly = getWeeklyData(start, end);
