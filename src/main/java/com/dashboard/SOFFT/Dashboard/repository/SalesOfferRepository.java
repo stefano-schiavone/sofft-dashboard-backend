@@ -51,6 +51,18 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
       """)
   Double totalRevenue(String salesmanId);
 
+    // top country with most offers
+  @Query(value = """
+      SELECT TOP 1 a.country_code
+      FROM sales_offer so
+      JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
+      JOIN address a ON a.customer_company_uuid = cc.uuid
+      GROUP BY a.country_code
+      ORDER BY COUNT(so.uuid) DESC
+      """, nativeQuery = true)
+    String findTopCountryWithMostOffers();
+
+
   // offers per month
   @Query(
       """
@@ -62,8 +74,7 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
       """)
   List<Object[]> offersPerMonth(String salesmanId);
 
-
-  //  offers per country
+  // offers per country
   @Query(
       """
       SELECT a.countryCode, COUNT(o)
@@ -76,20 +87,46 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
 
   // offers per company per month (mapped to DTO)
   @Query(
-"""
-    SELECT new com.dashboard.SOFFT.Dashboard.dto.CompanyMonthlyOffers(
-        o.customerCompany.name,
-        YEAR(o.createdAt),
-        MONTH(o.createdAt),
-        COUNT(o)
-    )
-    FROM SalesOfferEntity o
-    JOIN o.customerCompany.addresses a
-    WHERE a.countryCode = :countryCode
-    GROUP BY o.customerCompany.name, YEAR(o.createdAt), MONTH(o.createdAt)
-    ORDER BY o.customerCompany.name, YEAR(o.createdAt), MONTH(o.createdAt)
-""")
+    """
+        SELECT new com.dashboard.SOFFT.Dashboard.dto.CompanyMonthlyOffers(
+            o.customerCompany.name,
+            YEAR(o.createdAt),
+            MONTH(o.createdAt),
+            COUNT(o)
+        )
+        FROM SalesOfferEntity o
+        JOIN o.customerCompany.addresses a
+        WHERE a.countryCode = :countryCode
+        GROUP BY o.customerCompany.name, YEAR(o.createdAt), MONTH(o.createdAt)
+        ORDER BY o.customerCompany.name, YEAR(o.createdAt), MONTH(o.createdAt)
+    """)
   List<CompanyMonthlyOffers> countSalesOffersPerCompanyPerMonth(String countryCode);
+
+    // top 5 salesmen by offers
+    @Query(value = """
+        SELECT TOP 5
+            sp.name AS sales_name,
+            COUNT(so.uuid) AS offers
+        FROM sales_offer so
+        JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+        GROUP BY sp.name
+        ORDER BY offers DESC
+        """, nativeQuery = true)
+    List<Object[]> getTopSalesmenByOffers();
+
+    // offers per salesman overtime
+    @Query(value = """
+        SELECT TOP 5
+            sp.name AS salesman_name,
+            FORMAT(so.created_at, 'MMM') AS month, 
+            COUNT(so.uuid) AS offers
+        FROM sales_offer so
+        JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+        WHERE YEAR(so.created_at) = YEAR(GETDATE()) 
+        GROUP BY sp.name, FORMAT(so.created_at, 'MMM'), MONTH(so.created_at)
+        ORDER BY COUNT(so.uuid) DESC
+        """, nativeQuery = true)
+    List<Object[]> getOffersPerSalesmanOverTimeThisYear();
 
   @Query(value = """
          SELECT DATEPART(WEEK, s.created_at) AS week,

@@ -10,18 +10,26 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface SalesPersonRepository extends JpaRepository<SalesPersonEntity, UUID> {
-  @Query(
-      value =
-          "SELECT TOP 1 sp.* "
-              + "FROM sales_person sp "
-              + "JOIN ( "
-              + "   SELECT sales_person_uuid, COUNT(*) AS offer_count "
-              + "   FROM sales_offer "
-              + "   GROUP BY sales_person_uuid "
-              + ") AS offer_counts ON sp.uuid = offer_counts.sales_person_uuid "
-              + "ORDER BY offer_counts.offer_count DESC",
-      nativeQuery = true)
-  SalesPerson findTopSalesPerson();
+  @Query(value = """
+      SELECT TOP 1
+            sp.*
+      FROM sales_offer so
+      JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+      JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+      GROUP BY sp.uuid, sp.name, sp.email, sp.phone_number, sp.type, sp.id
+      ORDER BY SUM(p.amount) DESC
+      """, nativeQuery = true)
+  SalesPersonEntity findTopSalesPerson();
 
-  List<SalesPerson> findAllByOrderByNameAsc();
+  @Query(value = """
+      SELECT TOP 1 sp.name
+      FROM sales_offer so
+      JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+      JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+      GROUP BY sp.uuid, sp.name
+      ORDER BY SUM(p.amount) DESC
+      """, nativeQuery = true)
+  String findTopSalesPersonName();
+
+  List<SalesPersonEntity> findAllByOrderByNameAsc();
 }

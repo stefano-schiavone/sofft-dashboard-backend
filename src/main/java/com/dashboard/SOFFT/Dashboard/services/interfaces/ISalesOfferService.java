@@ -9,7 +9,6 @@ import com.dashboard.SOFFT.Dashboard.dto.SalesmanStatsDto;
 public interface ISalesOfferService {
     SalesmanStatsDto getSalesmanStats(UUID salesmanId);
     List<Object[]> getOffersTrend(UUID salesmanId);
-    String getTopCountryWithMostOffers();
     List<Object[]> getSalesOffersPerCompanyByCountry(String countryCode);
     List<CompanyMonthlyOffers> getSalesOffersPerCompanyPerMonth(String countryCode);
 } 
