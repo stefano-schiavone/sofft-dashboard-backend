@@ -1,7 +1,9 @@
 package com.dashboard.SOFFT.Dashboard.controllers;
 
+import java.util.HashMap;
 import java.util.List;
 
+import org.apache.commons.lang3.ObjectUtils;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -32,17 +34,30 @@ public class ProductController {
     @GetMapping("/brands")
     @PreAuthorize("hasRole('USER')")
     public ResponseEntity<List<String>> getBrands() {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        System.out.println("Auth in getBrands: " + auth);
-        System.out.println("Authorities: " + (auth != null ? auth.getAuthorities() : "null"));
         return ResponseEntity.ok(productService.getDistinctBrands());
     }
 
     @GetMapping("/brand/{brand}/models")
     @PreAuthorize("hasRole('USER')")
     public ResponseEntity<List<Object[]>> getModelsByBrand(@PathVariable String brand) {
-        var auth = SecurityContextHolder.getContext().getAuthentication();
-        System.out.println(auth);
         return ResponseEntity.ok(productService.getModelCountsByBrand(brand));
+    }
+
+    @GetMapping("/topfive-revenue")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<List<Object[]>> getTopFiveProductsRev(){
+        return ResponseEntity.ok(productService.getTopFiveProductsByRevenue());
+    }
+
+    @GetMapping("/topfive-sales")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<List<Object[]>> getTopFiveProductsSales(){
+        return ResponseEntity.ok(productService.getTopFiveProductsSales());
+    }
+
+    @GetMapping("/revenue")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<List<Object[]>> getRevenue(){
+        return ResponseEntity.ok(productService.getRevenueOverTime());
     }
 }
