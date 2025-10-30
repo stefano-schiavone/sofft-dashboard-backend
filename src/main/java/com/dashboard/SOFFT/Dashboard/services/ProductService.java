@@ -45,4 +45,16 @@ public class ProductService implements IProductService {
   public List<Object[]> getModelCountsByBrand(String brand) {
     return productRepository.findModelCountsByBrand(brand);
   }
+
+  public List<Object[]> getTopFiveProductsByRevenue(){
+    return productRepository.getTopFiveProductsByRevenue();
+  }
+
+  public List<Object[]> getTopFiveProductsSales(){
+    return productRepository.getTopFiveProductsSales();
+  }
+
+  public List<Object[]> getRevenueOverTime(){
+    return productRepository.getRevenueOverTime();
+  }
 }
