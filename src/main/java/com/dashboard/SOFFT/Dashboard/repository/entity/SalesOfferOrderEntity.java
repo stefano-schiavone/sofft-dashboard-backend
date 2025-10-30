@@ -17,7 +17,7 @@ public class SalesOfferOrderEntity {
   @Column(name = "orderId", nullable = false, unique = true, updatable = false)
   private String orderId = UUID.randomUUID().toString();
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "salesOffer_uuid", referencedColumnName = "uuid", nullable = false)
   private SalesOfferEntity salesOffer;
 
