@@ -11,7 +11,7 @@ import org.mapstruct.factory.Mappers;
 @Mapper(
     componentModel = "spring",
     uses = {
-      // ProductMapper.class,
+      ProductMapper.class,
       PriceMapper.class,
       DeliveryMapper.class,
       CrossSellProductMapper.class,
