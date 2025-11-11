@@ -23,14 +23,5 @@ public class SalesController {
         SalesPerson returnSeller = salesService.findTopSalesPerson();
         return ResponseEntity.ok(returnSeller);
     }
-
-    @GetMapping("/top-country")
-    @PreAuthorize("hasRole('USER')")
-    public ResponseEntity<String> getTopCountry() {
-        String country = salesService.findCountryWithMaxSalesOrders();
-        return ResponseEntity.ok(country);
-    }
-
-    
 }   
 

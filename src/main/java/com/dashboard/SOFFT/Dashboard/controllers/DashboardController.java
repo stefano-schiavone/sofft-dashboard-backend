@@ -19,20 +19,26 @@ public class DashboardController {
         this.dashboardService = dashboardService;
     }
 
-    @GetMapping("/dashboard")
-    @PreAuthorize("hasRole('USER')")
-    public Map<String, Object> getDashboard() {
+    // @GetMapping("/dashboard")
+    // @PreAuthorize("hasRole('USER')")
+    // public Map<String, Object> getDashboard() {
 
-        return Map.of(
-                "bestSalesman", "John Doe",
-                "mostOffers", 120,
-                "mostSales", 85,
-                "mostRevenue", "$150,000");
-    }
+    //     return Map.of(
+    //             "bestSalesman", "John Doe",
+    //             "mostOffers", 120,
+    //             "mostSales", 85,
+    //             "mostRevenue", "$150,000");
+    // }
 
     @GetMapping("/dashboard-tv")
     @PreAuthorize("hasRole('USER')")
     public ResponseEntity<DashboardData> getDashboardTV(){
         return ResponseEntity.ok(dashboardService.getDashboardData());
+    }
+
+    @GetMapping("/dashboard-kpis")
+    @PreAuthorize("hasRole('USER')")
+    public ResponseEntity<KPIsDashboardData> getKPIs() {
+        return ResponseEntity.ok(dashboardService.getKPIsDashboardData());
     }
 }

@@ -1,5 +1,6 @@
 package com.dashboard.SOFFT.Dashboard.services;
 
+import com.dashboard.SOFFT.Dashboard.repository.entity.AddressEntity;
 import com.dashboard.SOFFT.Dashboard.model.Address;
 import com.dashboard.SOFFT.Dashboard.repository.AddressRepository;
 import com.dashboard.SOFFT.Dashboard.repository.mapper.AddressMapper;

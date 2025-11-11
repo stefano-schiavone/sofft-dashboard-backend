@@ -1,7 +1,13 @@
 package com.dashboard.SOFFT.Dashboard.services;
 
 import com.dashboard.SOFFT.Dashboard.dto.*;
+import com.dashboard.SOFFT.Dashboard.model.SalesPerson;
+import com.dashboard.SOFFT.Dashboard.repository.SalesOfferOrderRepository;
 import com.dashboard.SOFFT.Dashboard.repository.SalesOfferRepository;
+import com.dashboard.SOFFT.Dashboard.repository.SalesPersonRepository;
+import com.dashboard.SOFFT.Dashboard.repository.entity.SalesPersonEntity;
+import com.dashboard.SOFFT.Dashboard.repository.mapper.SalesPersonMapper;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +22,15 @@ public class DashboardService {
 
     @Autowired
     private SalesOfferRepository salesOfferRepository;
+
+    @Autowired
+    private SalesOfferOrderRepository salesOfferOrderRepository;
+
+    @Autowired
+    private SalesPersonRepository salesPersonRepository;
+
+    @Autowired
+    private SalesPersonMapper salesPersonMapper;
 
     private List<WeeklyData> getWeeklyData(LocalDateTime start, LocalDateTime end) {
         List<Object[]> result = salesOfferRepository.getWeeklySummary(start, end);
@@ -95,7 +110,7 @@ public class DashboardService {
     }
 
     public DashboardData getDashboardData() {
-        LocalDateTime start = LocalDateTime.now().minusWeeks(14); // last 14 weeks
+        LocalDateTime start = LocalDateTime.now().minusWeeks(14); 
         LocalDateTime end = LocalDateTime.now();
 
         List<WeeklyData> weekly = getWeeklyData(start, end);
@@ -121,5 +136,80 @@ public class DashboardService {
         Summary summary = new Summary(totalOffers, totalValue, leadTime);
 
         return new DashboardData(weekly, summary, topSalesmen, topCountries, offersPerVehicle30);
+    }
+
+    public KPIsDashboardData getKPIsDashboardData() {
+        String topSalesPerson = salesPersonRepository.findTopSalesPersonName();
+
+        String topCountryOffersCode = salesOfferRepository.findTopCountryWithMostOffers();
+        String topCountryByOffers = convertCountryCode(topCountryOffersCode);
+
+        String topCountrySalesCode = salesOfferOrderRepository.findTopCountryWithMostSalesOrders();
+        String topCountryBySalesOrders = convertCountryCode(topCountrySalesCode);
+
+        String topCountryRevenueCode = salesOfferOrderRepository.findTopCountryWithHighestRevenue();
+        String topCountryByRevenue = convertCountryCode(topCountryRevenueCode);
+
+        List<TopSalesman> topSalesmenByOffers = salesOfferRepository.getTopSalesmen()
+            .stream()
+            .map(obj -> new TopSalesman(
+                    (String) obj[0],                // name
+                    ((Number) obj[1]).longValue(),  // offers
+                    0L                           
+            ))
+            .collect(Collectors.toList());
+
+        List<OffersPerSalesmanOverTime> rawOffers = salesOfferRepository.getOffersPerSalesmanOverTimeThisYear()
+            .stream()
+            .map(obj -> new OffersPerSalesmanOverTime(
+                (String) obj[0],                // salesman name
+                (String) obj[1],                // month name 
+                ((Number) obj[2]).longValue()   // offers
+            ))
+            .collect(Collectors.toList());
+    
+        Set<String> salesmen = rawOffers.stream()
+                .map(OffersPerSalesmanOverTime::getSalesmanName)
+                .collect(Collectors.toSet());
+        
+        String[] monthNames = {"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"};
+        
+        List<Map<String, Object>> pivotedOffers = new ArrayList<>();
+        
+        for (String month : monthNames) {
+            Map<String, Object> monthData = new LinkedHashMap<>();
+            monthData.put("month", month);
+        
+            for (String salesman : salesmen) {
+                Optional<OffersPerSalesmanOverTime> match = rawOffers.stream()
+                        .filter(o -> o.getMonth().equals(month) && o.getSalesmanName().equals(salesman))
+                        .findFirst();
+        
+                monthData.put(salesman, match.map(OffersPerSalesmanOverTime::getOffers).orElse(0L));
+            }
+        
+            pivotedOffers.add(monthData);
+        }
+
+        return new KPIsDashboardData(
+            topSalesPerson,
+            topCountryByOffers,
+            topCountryBySalesOrders,
+            topCountryByRevenue,
+            topSalesmenByOffers,
+            pivotedOffers
+        );
+    }
+
+    // Helper to convert country code into country
+    private String convertCountryCode(String code) {
+        if (code == null) return "Unknown";
+        try {
+            Locale locale = new Locale("", code);
+            String countryName = locale.getDisplayCountry(Locale.ENGLISH);
+            return (countryName == null || countryName.isBlank()) ? "Unknown" : countryName;
+        } catch (Exception e) {
+            return "Unknown";
+        }
     }
 }

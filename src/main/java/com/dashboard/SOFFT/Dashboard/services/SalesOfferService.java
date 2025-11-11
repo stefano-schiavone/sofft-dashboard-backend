@@ -1,6 +1,7 @@
 package com.dashboard.SOFFT.Dashboard.services;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -41,13 +42,6 @@ public class SalesOfferService implements ISalesOfferService {
     public List<Object[]> getOffersTrend(UUID salesmanId) {
         String id = salesmanId.toString();
         return repo.offersPerMonth(id);
-    }
-
-    @Override
-    public String getTopCountryWithMostOffers() {
-        List<Object[]> results = repo.countOffersPerCountry();
-        if (results.isEmpty()) return null;
-        return (String) results.get(0)[0];
     }
 
     @Override

@@ -4,5 +4,4 @@ import com.dashboard.SOFFT.Dashboard.model.SalesPerson;
 
 public interface ISalesService {
     SalesPerson findTopSalesPerson();
-    String findCountryWithMaxSalesOrders();  
 }

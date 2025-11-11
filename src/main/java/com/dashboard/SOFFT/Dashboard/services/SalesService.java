@@ -21,24 +21,9 @@ public class SalesService implements ISalesService {
   // private final AddressRepository addressRepository;
   // private final AddressMapper addressMapper;
 
-  public SalesPerson findTopSalesPerson() {
-    return salesPersonRepository.findTopSalesPerson();
-  }
-
-  // TODO: Fix this method
   @Override
-  public String findCountryWithMaxSalesOrders() {
-    List<Object[]> results = salesOfferRepository.countOffersPerCountry();
-    if (results.isEmpty()) {
-      return "Unknown";
-    }
-
-    String countryCode = (String) results.get(0)[0];
-    if (countryCode == null) {
-      return "Unknown";
-    }
-
-    Locale locale = new Locale("", countryCode);
-    return locale.getDisplayCountry(Locale.ENGLISH);
+  public SalesPerson findTopSalesPerson() {
+      SalesPersonEntity salesPersonEntity = salesPersonRepository.findTopSalesPerson();
+      return salesPersonMapper.toModel(salesPersonEntity);
   }
 }
