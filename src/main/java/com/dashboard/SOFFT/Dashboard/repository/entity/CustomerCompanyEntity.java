@@ -1,6 +1,7 @@
 package com.dashboard.SOFFT.Dashboard.repository.entity;
 
 import jakarta.persistence.*;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.*;
@@ -9,7 +10,7 @@ import lombok.*;
 @Table(name = "customer_company")
 @Getter
 @Setter
-@NoArgsConstructor // Needed for JPA
+@NoArgsConstructor
 @AllArgsConstructor
 public class CustomerCompanyEntity {
 
@@ -23,16 +24,15 @@ public class CustomerCompanyEntity {
   @Column(name = "vatNumber", length = 50)
   private String vatNumber;
 
-  // Simplified ID
   @Column(name = "companyContactId")
   private Integer companyContactId;
 
   // One CustomerCompany can have many Addresses
   @OneToMany(mappedBy = "customerCompany", fetch = FetchType.LAZY)
-  private List<AddressEntity> addresses;
+  private List<AddressEntity> addresses = new ArrayList<>();
 
-  // One CustomerCompany can have many Persons
+  // FIXED: One CustomerCompany can have many Persons
   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-  @JoinColumn(name = "persons_uuid", nullable = false)
-  private List<PersonEntity> persons;
+  @JoinColumn(name = "company_uuid") // This column will be added to person table
+  private List<PersonEntity> persons = new ArrayList<>();
 }

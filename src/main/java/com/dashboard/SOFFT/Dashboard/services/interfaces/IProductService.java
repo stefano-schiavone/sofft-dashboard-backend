@@ -10,7 +10,8 @@ public interface IProductService {
     List<String> getDistinctBrands();
     List<Object[]> getModelCountsByBrand(String brand);
     Product getById(UUID id);
-    List<Object[]> getTopFiveProductsByRevenue();
-    List<Object[]> getTopFiveProductsSales();
+    List<Object[]> getTopCrossSalesProductsByRevenue();
+    List<Object[]> getTopCrossSalesProductsByQuantity();
     List<Object[]> getRevenueOverTime();
+    List<Object[]> getCrossSellProductData(String product);
 }

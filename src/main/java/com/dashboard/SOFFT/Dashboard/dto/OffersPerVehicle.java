@@ -1,6 +1,5 @@
 package com.dashboard.SOFFT.Dashboard.dto;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 
 import java.util.Map;
