@@ -1,7 +1,6 @@
 package com.dashboard.SOFFT.Dashboard.controllers;
 
 import com.dashboard.SOFFT.Dashboard.dto.DashboardData;
-import com.dashboard.SOFFT.Dashboard.dto.UserResponse;
 import com.dashboard.SOFFT.Dashboard.services.DashboardService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
