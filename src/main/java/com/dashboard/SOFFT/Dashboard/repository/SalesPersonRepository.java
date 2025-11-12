@@ -1,6 +1,5 @@
 package com.dashboard.SOFFT.Dashboard.repository;
 
-import com.dashboard.SOFFT.Dashboard.model.SalesPerson;
 import com.dashboard.SOFFT.Dashboard.repository.entity.SalesPersonEntity;
 import java.util.List;
 import java.util.UUID;
