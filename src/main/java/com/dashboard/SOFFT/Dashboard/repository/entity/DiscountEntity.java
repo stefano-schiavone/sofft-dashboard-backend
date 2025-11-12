@@ -5,6 +5,7 @@ import java.util.UUID;
 import lombok.*;
 
 @Entity
+@Data
 @Table(name = "discount")
 @NoArgsConstructor
 @AllArgsConstructor

@@ -1,7 +1,10 @@
 package com.dashboard.SOFFT.Dashboard.controllers;
 
 import com.dashboard.SOFFT.Dashboard.dto.DashboardData;
+<<<<<<< HEAD
 import com.dashboard.SOFFT.Dashboard.dto.KPIsDashboardData;
+=======
+>>>>>>> 09b68bd62839c4a0d209305c2a9e1f5e7f87e2cc
 import com.dashboard.SOFFT.Dashboard.services.DashboardService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;

@@ -15,6 +15,7 @@ public interface DepotMapper {
   DepotMapper INSTANCE = Mappers.getMapper(DepotMapper.class);
 
   // Entity -> Model
+  
   Depot toModel(DepotEntity entity);
 
   // Model -> Entity

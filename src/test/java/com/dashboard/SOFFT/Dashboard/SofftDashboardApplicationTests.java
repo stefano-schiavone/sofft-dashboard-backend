@@ -2,15 +2,15 @@ package com.dashboard.SOFFT.Dashboard;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.TestPropertySource;
 
-@SpringBootTest(properties = {
-		"token.secret.key=testSecretKeyForJwtThatIsAtLeast256BitsLongForHS256Algorithm",
-		"token.expiration=3600000"
+@SpringBootTest
+@TestPropertySource(properties = {
+		"spring.main.allow-bean-definition-overriding=true"
 })
 class SofftDashboardApplicationTests {
 
 	@Test
 	void contextLoads() {
 	}
-
 }

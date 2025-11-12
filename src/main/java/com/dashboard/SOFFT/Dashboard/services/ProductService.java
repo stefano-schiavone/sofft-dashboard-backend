@@ -1,6 +1,7 @@
 package com.dashboard.SOFFT.Dashboard.services;
 
 import com.dashboard.SOFFT.Dashboard.model.Product;
+import com.dashboard.SOFFT.Dashboard.repository.CrossSellProductRepository;
 import com.dashboard.SOFFT.Dashboard.repository.ProductRepository;
 import com.dashboard.SOFFT.Dashboard.repository.mapper.ProductMapper;
 import com.dashboard.SOFFT.Dashboard.services.interfaces.IProductService;
@@ -18,6 +19,7 @@ public class ProductService implements IProductService {
 
   private final ProductRepository productRepository;
   private final ProductMapper productMapper;
+  private final CrossSellProductRepository crossSellProductRepo;
 
   @Override
   public List<Product> get() {
@@ -46,15 +48,23 @@ public class ProductService implements IProductService {
     return productRepository.findModelCountsByBrand(brand);
   }
 
-  public List<Object[]> getTopFiveProductsByRevenue(){
-    return productRepository.getTopFiveProductsByRevenue();
+  @Override
+  public List<Object[]> getTopCrossSalesProductsByRevenue() {
+    return crossSellProductRepo.getTopCrossSalesProductsByRevenue();
   }
 
-  public List<Object[]> getTopFiveProductsSales(){
-    return productRepository.getTopFiveProductsSales();
+  @Override
+  public List<Object[]> getTopCrossSalesProductsByQuantity(){
+    return crossSellProductRepo.getTopCrossSalesProductsByQuantity();
   }
 
+  @Override
   public List<Object[]> getRevenueOverTime(){
-    return productRepository.getRevenueOverTime();
+    return crossSellProductRepo.getRevenueOverTime();
+  }
+
+  @Override
+  public List<Object[]> getCrossSellProductData(String product){
+    return crossSellProductRepo.getCrossSellProductData(product);
   }
 }

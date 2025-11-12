@@ -32,7 +32,7 @@ public interface ProductRepository extends JpaRepository<ProductEntity, String> 
 
         @Query(value = "SELECT TOP 5 p.product_type, p.brand, COUNT(p.uuid) AS occurrences " +
                         "FROM sales_offer_line sol " +
-                        "JOIN product p ON sol.product_uuid = p.uuid " +
+                        "JOIN cross_sell_products p ON sol.product_uuid = p.uuid " +
                         "WHERE sol.status_description = 'Approved' " +
                         "GROUP BY p.product_type, p.brand " +
                         "ORDER BY occurrences DESC", nativeQuery = true)
