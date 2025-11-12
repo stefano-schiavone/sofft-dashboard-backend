@@ -1,10 +1,7 @@
 package com.dashboard.SOFFT.Dashboard.controllers;
 
 import java.util.List;
-<<<<<<< HEAD
 
-=======
->>>>>>> 09b68bd62839c4a0d209305c2a9e1f5e7f87e2cc
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +17,6 @@ import lombok.AllArgsConstructor;
 @RestController
 @RequestMapping("/api/products") 
 @AllArgsConstructor
-
 public class ProductController {
 
     private final IProductService productService;
