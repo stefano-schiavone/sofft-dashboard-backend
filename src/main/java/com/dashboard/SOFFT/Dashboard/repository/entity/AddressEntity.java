@@ -1,6 +1,7 @@
 package com.dashboard.SOFFT.Dashboard.repository.entity;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.util.UUID;
 import lombok.*;
 
@@ -39,6 +40,13 @@ public class AddressEntity {
 
   @Column(name = "type")
   private Integer type;
+
+  // new columns for geolocation
+  @Column(name = "latitude", precision = 10, scale = 7)
+  private BigDecimal latitude;
+
+  @Column(name = "longitude", precision = 10, scale = 7)
+  private BigDecimal longitude;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "customer_company_uuid", nullable = true)
