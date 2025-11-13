@@ -2,7 +2,7 @@ package com.dashboard.SOFFT.Dashboard.repository;
 
 import com.dashboard.SOFFT.Dashboard.dto.CompanyMonthlyOffers;
 import com.dashboard.SOFFT.Dashboard.repository.entity.SalesOfferEntity;
-
+import com.dashboard.SOFFT.Dashboard.repository.projection.SalesOfferMapLocationProjection;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -10,7 +10,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
 
 @Repository
 public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UUID> {
@@ -51,17 +50,19 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
       """)
   Double totalRevenue(String salesmanId);
 
-    // top country with most offers
-  @Query(value = """
-      SELECT TOP 1 a.country_code
-      FROM sales_offer so
-      JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
-      JOIN address a ON a.customer_company_uuid = cc.uuid
-      GROUP BY a.country_code
-      ORDER BY COUNT(so.uuid) DESC
-      """, nativeQuery = true)
-    String findTopCountryWithMostOffers();
-
+  // top country with most offers
+  @Query(
+      value =
+          """
+          SELECT TOP 1 a.country_code
+          FROM sales_offer so
+          JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
+          JOIN address a ON a.customer_company_uuid = cc.uuid
+          GROUP BY a.country_code
+          ORDER BY COUNT(so.uuid) DESC
+          """,
+      nativeQuery = true)
+  String findTopCountryWithMostOffers();
 
   // offers per month
   @Query(
@@ -87,73 +88,88 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
 
   // offers per company per month (mapped to DTO)
   @Query(
-    """
-        SELECT new com.dashboard.SOFFT.Dashboard.dto.CompanyMonthlyOffers(
-            o.customerCompany.name,
-            YEAR(o.createdAt),
-            MONTH(o.createdAt),
-            COUNT(o)
-        )
-        FROM SalesOfferEntity o
-        JOIN o.customerCompany.addresses a
-        WHERE a.countryCode = :countryCode
-        GROUP BY o.customerCompany.name, YEAR(o.createdAt), MONTH(o.createdAt)
-        ORDER BY o.customerCompany.name, YEAR(o.createdAt), MONTH(o.createdAt)
-    """)
+      """
+          SELECT new com.dashboard.SOFFT.Dashboard.dto.CompanyMonthlyOffers(
+              o.customerCompany.name,
+              YEAR(o.createdAt),
+              MONTH(o.createdAt),
+              COUNT(o)
+          )
+          FROM SalesOfferEntity o
+          JOIN o.customerCompany.addresses a
+          WHERE a.countryCode = :countryCode
+          GROUP BY o.customerCompany.name, YEAR(o.createdAt), MONTH(o.createdAt)
+          ORDER BY o.customerCompany.name, YEAR(o.createdAt), MONTH(o.createdAt)
+      """)
   List<CompanyMonthlyOffers> countSalesOffersPerCompanyPerMonth(String countryCode);
 
-    // top 5 salesmen by offers
-    @Query(value = """
-        SELECT TOP 5
-            sp.name AS sales_name,
-            COUNT(so.uuid) AS offers
-        FROM sales_offer so
-        JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
-        GROUP BY sp.name
-        ORDER BY offers DESC
-        """, nativeQuery = true)
-    List<Object[]> getTopSalesmenByOffers();
+  // top 5 salesmen by offers
+  @Query(
+      value =
+          """
+          SELECT TOP 5
+              sp.name AS sales_name,
+              COUNT(so.uuid) AS offers
+          FROM sales_offer so
+          JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+          GROUP BY sp.name
+          ORDER BY offers DESC
+          """,
+      nativeQuery = true)
+  List<Object[]> getTopSalesmenByOffers();
 
-    // offers per salesman overtime
-    @Query(value = """
-        SELECT TOP 5
-            sp.name AS salesman_name,
-            FORMAT(so.created_at, 'MMM') AS month, 
-            COUNT(so.uuid) AS offers
-        FROM sales_offer so
-        JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
-        WHERE YEAR(so.created_at) = YEAR(GETDATE()) 
-        GROUP BY sp.name, FORMAT(so.created_at, 'MMM'), MONTH(so.created_at)
-        ORDER BY COUNT(so.uuid) DESC
-        """, nativeQuery = true)
-    List<Object[]> getOffersPerSalesmanOverTimeThisYear();
+  // offers per salesman overtime
+  @Query(
+      value =
+          """
+          SELECT TOP 5
+              sp.name AS salesman_name,
+              FORMAT(so.created_at, 'MMM') AS month,
+              COUNT(so.uuid) AS offers
+          FROM sales_offer so
+          JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+          WHERE YEAR(so.created_at) = YEAR(GETDATE())
+          GROUP BY sp.name, FORMAT(so.created_at, 'MMM'), MONTH(so.created_at)
+          ORDER BY COUNT(so.uuid) DESC
+          """,
+      nativeQuery = true)
+  List<Object[]> getOffersPerSalesmanOverTimeThisYear();
 
-  @Query(value = """
-         SELECT DATEPART(WEEK, s.created_at) AS week,
-                COUNT(*) AS offers,
-                SUM(p.amount) AS value
-         FROM sales_offer s
-         JOIN price p ON s.total_price_excluding_vat_uuid = p.uuid
-         WHERE s.created_at >= ? AND s.created_at <= ?
-         GROUP BY DATEPART(WEEK, s.created_at)
-         ORDER BY week
-          """, nativeQuery = true)
-  List<Object[]> getWeeklySummary(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+  @Query(
+      value =
+          """
+          SELECT DATEPART(WEEK, s.created_at) AS week,
+                 COUNT(*) AS offers,
+                 SUM(p.amount) AS value
+          FROM sales_offer s
+          JOIN price p ON s.total_price_excluding_vat_uuid = p.uuid
+          WHERE s.created_at >= ? AND s.created_at <= ?
+          GROUP BY DATEPART(WEEK, s.created_at)
+          ORDER BY week
+          """,
+      nativeQuery = true)
+  List<Object[]> getWeeklySummary(
+      @Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
-  @Query(value = """
-        SELECT TOP 5
-               sp.name AS sales_name,
-               COUNT(so.uuid) AS offers,
-               SUM(p.amount) AS value
-        FROM sales_offer so
-        JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
-        JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-        GROUP BY sp.name
-        ORDER BY value DESC
-        """, nativeQuery = true)
+  @Query(
+      value =
+          """
+          SELECT TOP 5
+                 sp.name AS sales_name,
+                 COUNT(so.uuid) AS offers,
+                 SUM(p.amount) AS value
+          FROM sales_offer so
+          JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+          JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+          GROUP BY sp.name
+          ORDER BY value DESC
+          """,
+      nativeQuery = true)
   List<Object[]> getTopSalesmen();
 
-  @Query(value = """
+  @Query(
+      value =
+          """
           SELECT TOP 5
                  a.country_code AS country,
                  COUNT(so.uuid) AS offers,
@@ -166,185 +182,236 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
           JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
           GROUP BY a.country_code
           ORDER BY value DESC
-          """, nativeQuery = true)
+          """,
+      nativeQuery = true)
   List<Object[]> getTopCountries();
 
-  @Query(value = """
-        SELECT CAST(s.created_at AS DATE) AS day,
-               p.brand AS vehicle_type,
-               COUNT(sol.uuid) AS offers
-        FROM sales_offer_line sol
-        JOIN product p ON sol.product_uuid = p.uuid
-        JOIN sales_offer s ON sol.uuid = s.sales_offer_lines_uuid
-        WHERE s.created_at >= :startDate
-        GROUP BY CAST(s.created_at AS DATE), p.brand
-        ORDER BY day
-        """, nativeQuery = true)
+  @Query(
+      value =
+          """
+          SELECT CAST(s.created_at AS DATE) AS day,
+                 p.brand AS vehicle_type,
+                 COUNT(sol.uuid) AS offers
+          FROM sales_offer_line sol
+          JOIN product p ON sol.product_uuid = p.uuid
+          JOIN sales_offer s ON sol.uuid = s.sales_offer_lines_uuid
+          WHERE s.created_at >= :startDate
+          GROUP BY CAST(s.created_at AS DATE), p.brand
+          ORDER BY day
+          """,
+      nativeQuery = true)
   List<Object[]> getOffersPerVehicleLast30Days(@Param("startDate") LocalDateTime startDate);
 
-  @Query(value = """
-        SELECT COUNT(*) AS total_offers,
-               SUM(p.amount) AS total_value
-        FROM sales_offer so
-        JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-        """, nativeQuery = true)
+  @Query(
+      value =
+          """
+          SELECT COUNT(*) AS total_offers,
+                 SUM(p.amount) AS total_value
+          FROM sales_offer so
+          JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+          """,
+      nativeQuery = true)
   List<Object[]> getTotalOffersAndValue();
 
-  @Query(value = """
+  @Query(
+      value =
+          """
           SELECT AVG(d.transport_days) AS avg_lead_time
           FROM sales_offer_line sol
           JOIN sales_offer so ON sol.uuid = so.sales_offer_lines_uuid
           JOIN delivery d ON sol.delivery_uuid = d.uuid
           WHERE d.transport_days IS NOT NULL
-          """, nativeQuery = true)
+          """,
+      nativeQuery = true)
   Double getAverageLeadTime();
 
-
-  //Offers per company by country
-   @Query("""
-         SELECT c.name AS companyName, COUNT(o) AS offerCount
-         FROM SalesOfferEntity o
-         JOIN o.customerCompany c
-         JOIN c.addresses a
-         WHERE (:countryCode IS NULL OR a.countryCode = :countryCode)
-         GROUP BY c.name
-         ORDER BY offerCount DESC
-         """)
+  // Offers per company by country
+  @Query(
+      """
+      SELECT c.name AS companyName, COUNT(o) AS offerCount
+      FROM SalesOfferEntity o
+      JOIN o.customerCompany c
+      JOIN c.addresses a
+      WHERE (:countryCode IS NULL OR a.countryCode = :countryCode)
+      GROUP BY c.name
+      ORDER BY offerCount DESC
+      """)
   List<Object[]> countSalesOffersPerCompanyByCountry(@Param("countryCode") String countryCode);
 
-       //needed for time filter
-       @Query(
-              value = """
-              SELECT COUNT(*) 
-              FROM sales_offer 
-              WHERE (:startDate IS NULL OR created_at >= :startDate)
-              AND (:endDate IS NULL OR created_at <= :endDate)
-              """,
-              nativeQuery = true
-              )
-       long countOffersByDateRange(@Param("startDate") LocalDateTime startDate,
-                                   @Param("endDate") LocalDateTime endDate);
- 
-       //needed for time filter 
-       @Query(
-              value = """
-              SELECT 
-                     FORMAT(created_at, 'yyyy-MM') AS month,
-                     COUNT(*) AS totalOffers
-              FROM sales_offer
-              WHERE (:startDate IS NULL OR created_at >= :startDate)
-              AND (:endDate IS NULL OR created_at <= :endDate)
-              GROUP BY FORMAT(created_at, 'yyyy-MM')
-              ORDER BY month
-              """,
-              nativeQuery = true
-              )
-              List<Object[]> countOffersGroupedByMonth(
-                     @Param("startDate") LocalDateTime startDate,
-                     @Param("endDate") LocalDateTime endDate
-              );
+  // needed for time filter
+  @Query(
+      value =
+          """
+          SELECT COUNT(*)
+          FROM sales_offer
+          WHERE (:startDate IS NULL OR created_at >= :startDate)
+          AND (:endDate IS NULL OR created_at <= :endDate)
+          """,
+      nativeQuery = true)
+  long countOffersByDateRange(
+      @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
+  // needed for time filter
+  @Query(
+      value =
+          """
+          SELECT
+                 FORMAT(created_at, 'yyyy-MM') AS month,
+                 COUNT(*) AS totalOffers
+          FROM sales_offer
+          WHERE (:startDate IS NULL OR created_at >= :startDate)
+          AND (:endDate IS NULL OR created_at <= :endDate)
+          GROUP BY FORMAT(created_at, 'yyyy-MM')
+          ORDER BY month
+          """,
+      nativeQuery = true)
+  List<Object[]> countOffersGroupedByMonth(
+      @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
+  // For the OFFERS KPI DASHBOARD
+  // List latest offers
+  @Query(
+      value =
+          """
+          SELECT TOP (:limit)
+                 so.uuid,
+                 so.reference_id,
+                 c.name AS customer_name,
+                 sp.name AS sales_person_name,
+                 so.status,
+                 so.expires_at,
+                 p.amount AS total_value,
+                 so.currency
+          FROM sales_offer so
+          JOIN customer_company c ON c.uuid = so.customer_company_uuid
+          JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+          JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+          ORDER BY so.created_at DESC
+          """,
+      nativeQuery = true)
+  List<Object[]> findLatestOffers(@Param("limit") int limit);
 
-       //For the OFFERS KPI DASHBOARD
-       // List latest offers 
-       @Query(value = """
-              SELECT TOP (:limit)
-                     so.uuid,
-                     so.reference_id,
-                     c.name AS customer_name,
-                     sp.name AS sales_person_name,
-                     so.status,
-                     so.expires_at,
-                     p.amount AS total_value,
-                     so.currency
-              FROM sales_offer so
-              JOIN customer_company c ON c.uuid = so.customer_company_uuid
-              JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
-              JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-              ORDER BY so.created_at DESC
-              """, nativeQuery = true)
-       List<Object[]> findLatestOffers(@Param("limit") int limit);
+  // accepted tot value (last 30 days)
+  @Query(
+      value =
+          """
+          SELECT COALESCE(SUM(p.amount), 0)
+          FROM sales_offer so
+          JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+          WHERE so.status = 3
+          AND so.created_at >= DATEADD(DAY, -30, GETDATE())
+          """,
+      nativeQuery = true)
+  Double sumAcceptedLast30Days();
 
-       // accepted tot value (last 30 days)
-      @Query(value = """
-              SELECT COALESCE(SUM(p.amount), 0)
-              FROM sales_offer so
-              JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-              WHERE so.status = 3
-              AND so.created_at >= DATEADD(DAY, -30, GETDATE())
-              """, nativeQuery = true)
-       Double sumAcceptedLast30Days();
+  // offers sent count (last 30 days)
+  @Query(
+      value =
+          """
+          SELECT COUNT(*)
+          FROM sales_offer so
+          WHERE so.status = 2
+          AND so.created_at >= DATEADD(DAY, -30, GETDATE())
+          """,
+      nativeQuery = true)
+  Long countSentLast30Days();
 
-       // offers sent count (last 30 days)
-       @Query(value = """
-              SELECT COUNT(*)
-              FROM sales_offer so
-              WHERE so.status = 2
-              AND so.created_at >= DATEADD(DAY, -30, GETDATE())
-              """, nativeQuery = true)
-       Long countSentLast30Days();
+  // accepted count (last 30 days)
+  @Query(
+      value =
+          """
+          SELECT COUNT(*)
+          FROM sales_offer so
+          WHERE so.status = 3
+          AND so.created_at >= DATEADD(DAY, -30, GETDATE())
+          """,
+      nativeQuery = true)
+  Long countAcceptedLast30Days();
 
-       // accepted count (last 30 days)
-       @Query(value = """
-              SELECT COUNT(*)
-              FROM sales_offer so
-              WHERE so.status = 3
-              AND so.created_at >= DATEADD(DAY, -30, GETDATE())
-              """, nativeQuery = true)
-       Long countAcceptedLast30Days();
+  // average time to close for accepted offers
+  @Query(
+      value =
+          """
+          SELECT AVG(DATEDIFF(DAY, so.created_at, so.updated_at))
+          FROM sales_offer so
+          WHERE so.status = 3
+          """,
+      nativeQuery = true)
+  Double avgDaysToCloseAccepted();
 
-       // average time to close for accepted offers
-       @Query(value = """
-              SELECT AVG(DATEDIFF(DAY, so.created_at, so.updated_at))
-              FROM sales_offer so
-              WHERE so.status = 3
-              """, nativeQuery = true)
-       Double avgDaysToCloseAccepted();
+  // top sales rep
+  @Query(
+      value =
+          """
+          SELECT TOP 1
+                 sp.name AS sales_person_name,
+                 SUM(p.amount) AS total
+          FROM sales_offer so
+          JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+          JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+          WHERE so.status = 3
+          AND so.created_at >= DATEADD(DAY, -30, GETDATE())
+          GROUP BY sp.name
+          ORDER BY total DESC
+          """,
+      nativeQuery = true)
+  List<Object[]> topSalesRepAcceptedLast30d();
 
-       // top sales rep 
-       @Query(value = """
-              SELECT TOP 1
-                     sp.name AS sales_person_name,
-                     SUM(p.amount) AS total
-              FROM sales_offer so
-              JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
-              JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-              WHERE so.status = 3
-              AND so.created_at >= DATEADD(DAY, -30, GETDATE())
-              GROUP BY sp.name
-              ORDER BY total DESC
-              """, nativeQuery = true)
-       List<Object[]> topSalesRepAcceptedLast30d();
+  // revenue by sales rep ( accepted)
+  @Query(
+      value =
+          """
+          SELECT sp.name AS sales_person_name,
+                 SUM(p.amount) AS total
+          FROM sales_offer so
+          JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+          JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+          WHERE so.status = 3
+          AND so.created_at >= DATEADD(DAY, -30, GETDATE())
+          GROUP BY sp.name
+          ORDER BY total DESC
+          """,
+      nativeQuery = true)
+  List<Object[]> revenueBySalesRepLast30d();
 
-       // revenue by sales rep ( accepted)
-       @Query(value = """
-              SELECT sp.name AS sales_person_name,
-                     SUM(p.amount) AS total
-              FROM sales_offer so
-              JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
-              JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-              WHERE so.status = 3
-              AND so.created_at >= DATEADD(DAY, -30, GETDATE())
-              GROUP BY sp.name
-              ORDER BY total DESC
-              """, nativeQuery = true)
-       List<Object[]> revenueBySalesRepLast30d();
+  // sent vs Accepted per month (last 6 months)
+  @Query(
+      value =
+          """
+          WITH months AS (
+          SELECT FORMAT(DATEADD(MONTH, -n, CAST(GETDATE() AS date)), 'yyyy-MM') AS ym
+          FROM (VALUES (0),(1),(2),(3),(4),(5)) AS t(n)
+          )
+          SELECT m.ym AS month,
+                 (SELECT COUNT(*) FROM sales_offer s
+                 WHERE FORMAT(s.created_at, 'yyyy-MM') = m.ym AND s.status = 2) AS sent,
+                 (SELECT COUNT(*) FROM sales_offer s
+                 WHERE FORMAT(s.created_at, 'yyyy-MM') = m.ym AND s.status = 3) AS accepted
+          FROM months m
+          ORDER BY m.ym
+          """,
+      nativeQuery = true)
+  List<Object[]> sentVsAcceptedLast6Months();
 
-       // sent vs Accepted per month (last 6 months)
-       @Query(value = """
-              WITH months AS (
-              SELECT FORMAT(DATEADD(MONTH, -n, CAST(GETDATE() AS date)), 'yyyy-MM') AS ym
-              FROM (VALUES (0),(1),(2),(3),(4),(5)) AS t(n)
-              )
-              SELECT m.ym AS month,
-                     (SELECT COUNT(*) FROM sales_offer s
-                     WHERE FORMAT(s.created_at, 'yyyy-MM') = m.ym AND s.status = 2) AS sent,
-                     (SELECT COUNT(*) FROM sales_offer s
-                     WHERE FORMAT(s.created_at, 'yyyy-MM') = m.ym AND s.status = 3) AS accepted
-              FROM months m
-              ORDER BY m.ym
-              """, nativeQuery = true)
-       List<Object[]> sentVsAcceptedLast6Months();
-
+  @Query(
+      value =
+          """
+          SELECT
+              so.uuid AS salesOfferUuid,
+              cc.name AS customerCompanyName,
+              a.uuid AS addressUuid,
+              a.country_code AS addressCountryCode,
+              a.city AS addressCity,
+              a.street AS addressStreet,
+              a.zip_code AS addressZipCode,
+              a.latitude AS addressLatitude,
+              a.longitude AS addressLongitude
+          FROM sales_offer so
+          INNER JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
+          LEFT JOIN address a ON a.customer_company_uuid = so.customer_company_uuid
+          WHERE (:countryIso IS NULL OR UPPER(a.country_code) = UPPER(:countryIso))
+          """,
+      nativeQuery = true)
+  List<SalesOfferMapLocationProjection> findAllSalesOfferMapLocations(
+      @Param("countryIso") String countryIso);
 }

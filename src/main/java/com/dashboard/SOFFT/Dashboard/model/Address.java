@@ -28,5 +28,9 @@ public class Address {
 
   private Integer type;
 
+  private Double latitude;
+
+  private Double longitude;
+
   private CustomerCompany customerCompany;
 }
