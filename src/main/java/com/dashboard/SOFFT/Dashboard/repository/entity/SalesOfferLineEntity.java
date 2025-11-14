@@ -86,4 +86,10 @@ public class SalesOfferLineEntity {
 
   @Column(name = "agreements", columnDefinition = "TEXT")
   private String agreements;
+
+  // Add the missing link back to SalesOfferEntity. The property name must match mappedBy on
+  // SalesOfferEntity.
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "sales_offer_uuid", referencedColumnName = "uuid")
+  private SalesOfferEntity salesOffer;
 }

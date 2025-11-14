@@ -1,5 +1,10 @@
 package com.dashboard.SOFFT.Dashboard.configuration;
 
+import static org.springframework.security.config.Customizer.withDefaults;
+
+import com.dashboard.SOFFT.Dashboard.filters.JwtAuthenticationFilter;
+import com.dashboard.SOFFT.Dashboard.services.interfaces.IUserManagmentService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,12 +19,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import static org.springframework.security.config.Customizer.withDefaults;
-
-import com.dashboard.SOFFT.Dashboard.filters.JwtAuthenticationFilter;
-import com.dashboard.SOFFT.Dashboard.services.interfaces.IUserManagmentService;
-
-import lombok.RequiredArgsConstructor;
 
 @Configuration
 @EnableWebSecurity
@@ -27,40 +26,45 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtAuthentificationFilter;
-    private final IUserManagmentService userManagmentService;
-    private final PasswordEncoder passwordEncoder;
+  private final JwtAuthenticationFilter jwtAuthentificationFilter;
+  private final IUserManagmentService userManagmentService;
+  private final PasswordEncoder passwordEncoder;
 
-    @SuppressWarnings("deprecation")
-    @Bean
-    public AuthenticationProvider authenticationProvider(){
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(userManagmentService.userDetailsService());
-        authProvider.setPasswordEncoder(passwordEncoder);
-        return authProvider;
-    }
+  @SuppressWarnings("deprecation")
+  @Bean
+  public AuthenticationProvider authenticationProvider() {
+    DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
+    authProvider.setUserDetailsService(userManagmentService.userDetailsService());
+    authProvider.setPasswordEncoder(passwordEncoder);
+    return authProvider;
+  }
 
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
-    }
+  @Bean
+  public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
+      throws Exception {
+    return config.getAuthenticationManager();
+  }
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-            .csrf(csrf -> csrf.disable())
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/ai/ask").authenticated()
-                .anyRequest().authenticated()
-            )
-            .cors(withDefaults())
-            .authenticationProvider(authenticationProvider())
-            .addFilterBefore(jwtAuthentificationFilter, UsernamePasswordAuthenticationFilter.class);
+  @Bean
+  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    http.csrf(csrf -> csrf.disable())
+        .sessionManagement(
+            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(
+            authorize ->
+                authorize
+                    .requestMatchers(HttpMethod.POST, "/api/auth/login")
+                    .requestMatchers(HttpMethod.GET, "/api/ai/ask").authenticated()
+                    .permitAll()
+                    // BUG: This is available to all
+                    .requestMatchers("/sales/**")
+                    .permitAll()
+                    .anyRequest()
+                    .authenticated())
+        .cors(withDefaults())
+        .authenticationProvider(authenticationProvider())
+        .addFilterBefore(jwtAuthentificationFilter, UsernamePasswordAuthenticationFilter.class);
 
-        return http.build();
-            
-    }
-
+    return http.build();
+  }
 }

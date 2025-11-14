@@ -54,4 +54,6 @@ public class SalesOfferLine {
   private Boolean isDepositApplicable;
 
   private String agreements;
+
+  private SalesOffer salesOffer;
 }

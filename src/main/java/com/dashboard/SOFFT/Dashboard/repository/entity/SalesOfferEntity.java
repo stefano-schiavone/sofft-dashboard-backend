@@ -3,7 +3,7 @@ package com.dashboard.SOFFT.Dashboard.repository.entity;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.UUID;
+import java.util.*;
 import lombok.*;
 
 @Entity
@@ -44,9 +44,13 @@ public class SalesOfferEntity {
   @JoinColumn(name = "customerCompany_uuid", referencedColumnName = "uuid")
   private CustomerCompanyEntity customerCompany;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "salesOfferLines_uuid", referencedColumnName = "uuid")
-  private SalesOfferLineEntity salesOfferLines;
+  // One SalesOffer has many SalesOfferLines - inverse side
+  @OneToMany(
+      mappedBy = "salesOffer",
+      cascade = CascadeType.ALL,
+      orphanRemoval = true,
+      fetch = FetchType.LAZY)
+  private List<SalesOfferLineEntity> salesOfferLines = new ArrayList<>();
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "salesPerson_uuid", referencedColumnName = "uuid")
