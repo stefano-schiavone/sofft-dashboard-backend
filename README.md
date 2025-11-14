@@ -91,3 +91,36 @@ For open source projects, say how it is licensed.
 
 ## Project status
 If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+
+
+
+
+
+
+## Spring Ai Setup
+## AI integration with Spring aI (OpenAI)
+
+This project uses **Spring AI** to connect our backend to **OpenAI**'s large language models (ChatGPT).  
+It allows us to generate AI-based responses, summaries, or reports that we can use in our dashboard.
+
+## How it works
+
+- We're using `spring-ai-openai-spring-boot-starter` to integrate with OpenAI.
+- Spring Boot connects to OpenAI via a secure API key (never hardcoded).
+- Prompts are sent from our backend (Java) and AI responses are returned for display or processing.
+
+## Setting up your own OpenAI API key
+Each developer needs their own API key to use OpenAI with Spring aI.
+
+## Steps to get your API key:
+1. Go to: [https://platform.openai.com/account/api-keys] (https://platform.openai.com/account/api-keys)
+2. Login or create an account (the free plan gives access to GPT 3.5).
+3. Click "Create new secret key"
+4. Copy the key (it starts with `sk-...`) and store it somewhere safe
+
+## Running the backend with your key
+
+# 🔸 Option 1 — Set it in the terminal (PowerShell)
+
+Before running the backend, set the key in the terminal with this command:
+$env:OPENAI_API_KEY="sk-xxxxx-your-real-api-key-here"
