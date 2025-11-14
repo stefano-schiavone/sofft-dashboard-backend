@@ -1,11 +1,16 @@
 package com.dashboard.SOFFT.Dashboard.services;
 
+import com.dashboard.SOFFT.Dashboard.dto.OrdersPageDTO;  
 import com.dashboard.SOFFT.Dashboard.dto.OrdersTableDTO;
 import com.dashboard.SOFFT.Dashboard.dto.OrdersStatsDTO;
 import com.dashboard.SOFFT.Dashboard.repository.SalesOfferOrderRepository;
 import com.dashboard.SOFFT.Dashboard.repository.entity.SalesOfferOrderEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional; 
+
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,12 +29,27 @@ public class SalesOrderService {
     private static final int STATUS_SHIPPED = 2;
     private static final int STATUS_CANCELLED = 4; 
 
+    @Transactional(readOnly = true)
+    public OrdersPageDTO getOrdersPageData() {
+        // Call existing stats method
+        OrdersStatsDTO stats = getDashboardStats();
+
+        // Call existing table data method
+        List<OrdersTableDTO> tableData = getOrdersForTable();
+
+        // Return combined DTO
+        return new OrdersPageDTO(stats, tableData);
+    }
+
     public OrdersStatsDTO getDashboardStats() {
         
-        double revenue = orderRepository.calculateRevenueByStatusAndDateRange(STATUS_DELIVERED, null, null);
-        long pending = orderRepository.countByStatus(STATUS_PENDING);
-        long shipped = orderRepository.countByStatus(STATUS_SHIPPED);
+        // Set time limit
         LocalDateTime thirtyDaysAgo = LocalDateTime.now().minusDays(30);
+
+        // Set time limits for all queries
+        double revenue = orderRepository.calculateRevenueByStatusAndDateRange(STATUS_DELIVERED, thirtyDaysAgo, null);
+        long pending = orderRepository.countByStatusAndStartDate(STATUS_PENDING, thirtyDaysAgo);
+        long shipped = orderRepository.countByStatusAndStartDate(STATUS_SHIPPED, thirtyDaysAgo);
         long delivered30d = orderRepository.countByStatusAndStartDate(STATUS_DELIVERED, thirtyDaysAgo);
 
         NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance(Locale.GERMANY);
@@ -44,22 +64,29 @@ public class SalesOrderService {
         );
     }
 
+    @Transactional(readOnly = true) 
     public List<OrdersTableDTO> getOrdersForTable() {
-        return orderRepository.findAll().stream()
-            .map(this::mapOrderToDTO) 
+       
+        List<String> top50Ids = orderRepository.findTop50RecentOrderIds();
+        
+        // If there is no data, return empty list
+        if (top50Ids.isEmpty()) {
+            return List.of();
+        }
+        
+        // Take all details for 50 IDs
+        List<SalesOfferOrderEntity> orders = orderRepository.findAllWithDetailsByOrderIds(top50Ids);
+
+        // Map to DTO
+        return orders.stream()
+            .map(this::mapOrderToDTO)
             .collect(Collectors.toList());
     }
     
-    // Helper method to map Entity to DTO
     private OrdersTableDTO mapOrderToDTO(SalesOfferOrderEntity order) {
         
-        // Check if order or linked offer is null
-        if (order == null) {
-            return new OrdersTableDTO("N/A", "N/A", "Error: Null Order", "N/A", "Unknown", null, 0.0, "EUR");
-        }
-        
-        if (order.getSalesOffer() == null) {
-            return new OrdersTableDTO(order.getOrderId(), "ORD-???", "Error: Missing Offer", "N/A", "Unknown", order.getCreatedAt(), 0.0, "EUR");
+        if (order == null || order.getSalesOffer() == null) {
+            return new OrdersTableDTO(order != null ? order.getOrderId() : "N/A", "ORD-???", "Error: Missing Offer Data", "N/A", "Unknown", null, 0.0, "EUR");
         }
 
         // Get linked offer

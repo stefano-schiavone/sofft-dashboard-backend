@@ -14,10 +14,11 @@ import lombok.*;
 public class SalesOfferOrderEntity {
 
   @Id
-  @Column(name = "orderId", nullable = false, unique = true, updatable = false)
+  
+  @Column(name = "order_id", nullable = false, unique = true, updatable = false)
   private String orderId = UUID.randomUUID().toString();
 
-  @ManyToOne(fetch = FetchType.EAGER)
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "salesOffer_uuid", referencedColumnName = "uuid", nullable = false)
   private SalesOfferEntity salesOffer;
 
