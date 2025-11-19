@@ -18,12 +18,12 @@ repositories {
     mavenCentral()
     maven { url 'https://repo.spring.io/release' }
     maven { url 'https://repo.spring.io/milestone' }
-    maven { url 'https://repo.spring.io/snapshot' }
+    // maven { url 'https://repo.spring.io/snapshot' }
 }
 
 dependencyManagement {
     imports {
-        mavenBom "org.springframework.ai:spring-ai-bom:0.8.0-SNAPSHOT"
+        mavenBom "org.springframework.ai:spring-ai-bom:1.0.0-M3"
     }
 }
 
@@ -39,22 +39,26 @@ dependencies {
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
     implementation 'org.apache.commons:commons-lang3:3.14.0'
 
-    // Spring Ai (Open ai)
-    implementation 'org.springframework.ai:spring-ai-openai-spring-boot-starter'
-    
+    // Caching
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
+    implementation 'com.github.ben-manes.caffeine:caffeine'
+
     // Websocket
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
 
+    //Spring Ai (Open ai)
+    implementation 'org.springframework.ai:spring-ai-openai-spring-boot-starter:1.0.0-M3'
+
     // Database driver
     runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc'
-    
-    // Lombok
-    compileOnly 'org.projectlombok:lombok'
-    annotationProcessor 'org.projectlombok:lombok'
 
     // Model-Entity Mapping
     implementation 'org.mapstruct:mapstruct:1.6.2'
     annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
 
     // Datafaker for generating fake data
     implementation 'net.datafaker:datafaker:1.9.0'

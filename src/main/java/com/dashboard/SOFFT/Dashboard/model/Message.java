@@ -3,7 +3,6 @@ package com.dashboard.SOFFT.Dashboard.model;
 import java.time.LocalDateTime;
 
 import com.dashboard.SOFFT.Dashboard.enums.SenderType;
-import com.dashboard.SOFFT.Dashboard.repository.entity.UserEntity;
 
 import lombok.Builder;
 import lombok.Data;
@@ -16,7 +15,7 @@ public class Message {
 
     private SenderType sender;
 
-    private UserEntity user;
+    private String username;
 
     private String content;
 
