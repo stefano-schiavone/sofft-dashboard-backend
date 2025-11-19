@@ -1,6 +1,8 @@
 package com.dashboard.SOFFT.Dashboard.services.interfaces;
 
-public interface IAiService
-{
+public interface IAiService {
+
     String askAi(String prompt);
+
+    String getOctoberSalesSummary();
 }

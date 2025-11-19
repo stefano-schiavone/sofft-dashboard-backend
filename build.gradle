@@ -18,12 +18,12 @@ repositories {
     mavenCentral()
     maven { url 'https://repo.spring.io/release' }
     maven { url 'https://repo.spring.io/milestone' }
-    maven { url 'https://repo.spring.io/snapshot' }
+    // maven { url 'https://repo.spring.io/snapshot' }
 }
 
 dependencyManagement {
     imports {
-        mavenBom "org.springframework.ai:spring-ai-bom:0.8.0-SNAPSHOT"
+        mavenBom "org.springframework.ai:spring-ai-bom:1.0.0-M3"
     }
 }
 
@@ -40,7 +40,7 @@ dependencies {
     implementation 'org.apache.commons:commons-lang3:3.14.0'
 
     //Spring Ai (Open ai)
-    implementation 'org.springframework.ai:spring-ai-openai-spring-boot-starter'
+    implementation 'org.springframework.ai:spring-ai-openai-spring-boot-starter:1.0.0-M3'
 
     // Database driver
     runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc'
