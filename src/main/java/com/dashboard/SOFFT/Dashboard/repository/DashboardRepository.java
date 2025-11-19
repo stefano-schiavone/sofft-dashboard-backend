@@ -1,69 +1,66 @@
-// package com.dashboard.SOFFT.Dashboard.repository;
+package com.dashboard.SOFFT.Dashboard.repository;
 
-// import com.dashboard.SOFFT.Dashboard.repository.entity.SalesOfferEntity;
-// import org.springframework.data.jpa.repository.JpaRepository;
-// import org.springframework.data.jpa.repository.Query;
-// import org.springframework.stereotype.Repository;
+import com.dashboard.SOFFT.Dashboard.repository.entity.SalesOfferEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
 
-// @Repository
-// public interface DashboardRepository extends JpaRepository<SalesOfferEntity, String> {
+@Repository
+public interface DashboardRepository extends JpaRepository<SalesOfferEntity, String> {
 
-//     // ------------------------------------------
-//     // 1. TOTALS FOR OCTOBER
-//     // ------------------------------------------
-//     @Query("""
-//         SELECT 
-//             COALESCE(SUM(p.totalPrice), 0) AS revenue,
-//             COUNT(o) AS offers,
-//             COUNT(DISTINCT o.referenceId) AS orders, 
-//             (SELECT COUNT(l) 
-//              FROM SalesOfferLineEntity l 
-//              WHERE MONTH(l.createdAt) = 10) AS lines
-//         FROM SalesOfferEntity o
-//         LEFT JOIN o.priceBreakdown pb
-//         LEFT JOIN pb.totalPrice p
-//         WHERE MONTH(o.createdAt) = 10
-//     """)
-//     Object[] fetchOctoberTotals();
+    // 1) Total offers created in October
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM sales_offer
+        WHERE MONTH(created_at) = 10
+    """, nativeQuery = true)
+    int countOctoberOffers();
 
-//     // ------------------------------------------
-//     // 2. BEST SALESMAN IN OCTOBER
-//     // ------------------------------------------
-//     @Query("""
-//         SELECT sp.name
-//         FROM SalesOfferEntity o
-//         JOIN o.salesPerson sp
-//         WHERE MONTH(o.createdAt) = 10
-//         GROUP BY sp.name
-//         ORDER BY COUNT(o) DESC
-//     """)
-//     String findBestSalesmanForOctober();
 
-//     // ------------------------------------------
-//     // 3. TOP COUNTRY BY REVENUE IN OCTOBER
-//     // ------------------------------------------
-//     @Query("""
-//         SELECT cc.countryCode
-//         FROM SalesOfferEntity o
-//         JOIN o.customerCompany cc
-//         JOIN o.priceBreakdown pb
-//         JOIN pb.totalPrice tp
-//         WHERE MONTH(o.createdAt) = 10
-//         GROUP BY cc.countryCode
-//         ORDER BY SUM(tp.totalPrice) DESC
-//     """)
-//     String findTopCountryByRevenueOctober();
+    // 2) Total orders created in October
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM sales_offer_orders
+        WHERE MONTH(created_at) = 10
+    """, nativeQuery = true)
+    int countOctoberOrders();
 
-//     // ------------------------------------------
-//     // 4. TOP COUNTRY BY NUMBER OF OFFERS
-//     // ------------------------------------------
-//     @Query("""
-//         SELECT cc.countryCode
-//         FROM SalesOfferEntity o
-//         JOIN o.customerCompany cc
-//         WHERE MONTH(o.createdAt) = 10
-//         GROUP BY cc.countryCode
-//         ORDER BY COUNT(o) DESC
-//     """)
-//     String findTopCountryByOffersOctober();
-// }
+
+    // 3) Total revenue in October
+    @Query(value = """
+        SELECT SUM(p.amount)
+        FROM sales_offer so
+        JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+        WHERE MONTH(so.created_at) = 10
+    """, nativeQuery = true)
+    Double octoberRevenue();
+
+
+    // 4) Best performing salesperson in October
+    @Query(value = """
+        SELECT TOP 1 sp.name
+        FROM sales_offer so
+        JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+        WHERE MONTH(so.created_at) = 10
+        GROUP BY sp.name
+        ORDER BY COUNT(*) DESC
+    """, nativeQuery = true)
+    String bestSalesPersonInOctober();
+
+
+    // 5) Top country by number of offers in October
+    //
+    // YOUR OWN PROJECT USES THIS JOIN (CONFIRMED WORKING):
+    // JOIN address a ON a.customer_company_uuid = cc.uuid
+    //
+    @Query(value = """
+        SELECT TOP 1 a.country_code
+        FROM sales_offer so
+        JOIN customer_company cc ON cc.uuid = so.customer_company_uuid
+        JOIN address a ON a.customer_company_uuid = cc.uuid
+        WHERE MONTH(so.created_at) = 10
+        GROUP BY a.country_code
+        ORDER BY COUNT(*) DESC
+    """, nativeQuery = true)
+    String topCountryByOffersInOctober();
+}
