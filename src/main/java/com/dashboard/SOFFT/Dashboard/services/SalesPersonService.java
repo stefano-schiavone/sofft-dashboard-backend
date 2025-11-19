@@ -5,7 +5,6 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.dashboard.SOFFT.Dashboard.dto.SalesmanOption;
-import com.dashboard.SOFFT.Dashboard.model.SalesPerson;
 import com.dashboard.SOFFT.Dashboard.repository.SalesPersonRepository;
 import com.dashboard.SOFFT.Dashboard.repository.entity.SalesPersonEntity;
 import com.dashboard.SOFFT.Dashboard.services.interfaces.ISalesPersonService;
