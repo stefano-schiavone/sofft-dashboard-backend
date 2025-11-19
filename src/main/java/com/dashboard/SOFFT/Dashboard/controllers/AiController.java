@@ -1,21 +1,23 @@
 package com.dashboard.SOFFT.Dashboard.controllers;
 
-import org.springframework.ai.chat.ChatClient;
-import com.dashboard.SOFFT.Dashboard.services.interfaces.IAiService;
+import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
+
+import com.dashboard.SOFFT.Dashboard.model.Message;
 
 @RestController
 @RequestMapping("/api/ai")
-@RequiredArgsConstructor
+@AllArgsConstructor
 public class AiController {
-    
-    private final IAiService aiService;
 
-    @GetMapping("/ask")
-    public AiController ask(@RequestParam String prompt) {
-        Tring result= aiService.askAi(prompt);
-        return new AiResponse(result);
+    private final SimpMessagingTemplate messagingTemplate;
+
+    @MessageMapping("/chat")
+    public void sendMessage(Message message) {
+        messagingTemplate.convertAndSendToUser(message.getRoomId().toString(), "/topic/messages", message);
     }
-    record AiResponse(String outpu){}
 }
