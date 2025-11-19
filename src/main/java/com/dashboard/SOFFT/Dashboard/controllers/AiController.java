@@ -13,7 +13,7 @@ public class AiController {
     private final IAiService aiService;
 
     @GetMapping("/ask")
-    public AiResponse ask(@RequestParam String prompt) 
+    public AiResponse ask(@RequestBody String prompt) 
     {
         String result= aiService.askAi(prompt);
         return new AiResponse(result);
