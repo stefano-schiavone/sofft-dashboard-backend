@@ -1,7 +1,7 @@
 package com.dashboard.SOFFT.Dashboard.repository.mapper;
 
 import com.dashboard.SOFFT.Dashboard.model.SalesOfferOrder;
-import com.dashboard.SOFFT.Dashboard.repository.entity.SalesOfferOrderEntity;
+import com.dashboard.SOFFT.Dashboard.repository.entity.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
@@ -13,8 +13,8 @@ public interface SalesOfferOrderMapper {
 
   SalesOfferOrderMapper INSTANCE = Mappers.getMapper(SalesOfferOrderMapper.class);
 
-  @Mapping(source = "entity.salesOffer", target = "salesOffer")
-  @Mapping(source = "entity.createdAt", target = "createdAt")
+  @Mapping(source = "salesOffer", target = "salesOffer")
+  @Mapping(source = "createdAt", target = "createdAt")
   SalesOfferOrder toModel(SalesOfferOrderEntity entity);
 
   @Mapping(source = "model.salesOffer", target = "salesOffer")
