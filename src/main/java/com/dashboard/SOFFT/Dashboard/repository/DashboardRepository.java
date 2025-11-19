@@ -49,10 +49,6 @@ public interface DashboardRepository extends JpaRepository<SalesOfferEntity, Str
 
 
     // 5) Top country by number of offers in October
-    //
-    // YOUR OWN PROJECT USES THIS JOIN (CONFIRMED WORKING):
-    // JOIN address a ON a.customer_company_uuid = cc.uuid
-    //
     @Query(value = """
         SELECT TOP 1 a.country_code
         FROM sales_offer so
