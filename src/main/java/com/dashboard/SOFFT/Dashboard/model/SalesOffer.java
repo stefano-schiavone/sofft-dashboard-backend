@@ -2,6 +2,7 @@ package com.dashboard.SOFFT.Dashboard.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 import lombok.*;
 
@@ -30,7 +31,7 @@ public class SalesOffer {
 
   private CustomerCompany customerCompany;
 
-  private SalesOfferLine salesOfferLines;
+  private List<SalesOfferLine> salesOfferLines;
 
   private SalesPerson salesPerson;
 
