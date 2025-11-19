@@ -13,9 +13,10 @@ public class AiController {
     private final IAiService aiService;
 
     @GetMapping("/ask")
-    public AiController ask(@RequestParam String prompt) {
-        Tring result= aiService.askAi(prompt);
+    public AiResponse ask(@RequestParam String prompt) 
+    {
+        String result= aiService.askAi(prompt);
         return new AiResponse(result);
     }
-    record AiResponse(String outpu){}
+    public record AiResponse(String output){}
 }

@@ -53,14 +53,12 @@ public class SecurityConfig {
         .authorizeHttpRequests(
             authorize ->
                 authorize
-                    .requestMatchers(HttpMethod.POST, "/api/auth/login")
-                    .requestMatchers(HttpMethod.GET, "/api/ai/ask").authenticated()
-                    .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                    .requestMatchers(HttpMethod.GET,"/api/ai/ask").authenticated()
+          
                     // BUG: This is available to all
-                    .requestMatchers("/sales/**")
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated())
+                    .requestMatchers("/sales/**").permitAll()
+                    .anyRequest().authenticated())
         .cors(withDefaults())
         .authenticationProvider(authenticationProvider())
         .addFilterBefore(jwtAuthentificationFilter, UsernamePasswordAuthenticationFilter.class);
