@@ -4,7 +4,6 @@ import com.dashboard.SOFFT.Dashboard.dto.*;
 import com.dashboard.SOFFT.Dashboard.repository.SalesOfferOrderRepository;
 import com.dashboard.SOFFT.Dashboard.repository.SalesOfferRepository;
 import com.dashboard.SOFFT.Dashboard.repository.SalesPersonRepository;
-import com.dashboard.SOFFT.Dashboard.repository.mapper.SalesPersonMapper;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,9 +25,6 @@ public class DashboardService {
 
     @Autowired
     private SalesPersonRepository salesPersonRepository;
-
-    @Autowired
-    private SalesPersonMapper salesPersonMapper;
 
     private List<WeeklyData> getWeeklyData(LocalDateTime start, LocalDateTime end) {
         List<Object[]> result = salesOfferRepository.getWeeklySummary(start, end);
