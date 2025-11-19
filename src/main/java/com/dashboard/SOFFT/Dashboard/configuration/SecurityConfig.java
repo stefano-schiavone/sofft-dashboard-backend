@@ -53,8 +53,7 @@ public class SecurityConfig {
         .authorizeHttpRequests(
             authorize ->
                 authorize
-                    .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                    .requestMatchers(HttpMethod.GET,"/api/ai/ask").authenticated()
+                    .requestMatchers("/api/auth/login", "/api/ai/**").permitAll()
           
                     // BUG: This is available to all
                     .requestMatchers("/sales/**").permitAll()
