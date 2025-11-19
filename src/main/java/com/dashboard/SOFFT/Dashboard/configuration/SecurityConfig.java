@@ -7,7 +7,6 @@ import com.dashboard.SOFFT.Dashboard.services.interfaces.IUserManagmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -30,7 +29,6 @@ public class SecurityConfig {
   private final IUserManagmentService userManagmentService;
   private final PasswordEncoder passwordEncoder;
 
-  @SuppressWarnings("deprecation")
   @Bean
   public AuthenticationProvider authenticationProvider() {
     DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
@@ -53,11 +51,7 @@ public class SecurityConfig {
         .authorizeHttpRequests(
             authorize ->
                 authorize
-                    .requestMatchers(HttpMethod.POST, "/api/auth/login")
-                    .requestMatchers(HttpMethod.GET, "/api/ai/ask").authenticated()
-                    .permitAll()
-                    // BUG: This is available to all
-                    .requestMatchers("/sales/**")
+                    .requestMatchers("/api/auth/login", "/api/ai/ask", "/sales/**", "/ws/**", "/api/ai/**")
                     .permitAll()
                     .anyRequest()
                     .authenticated())
