@@ -12,17 +12,13 @@ import com.dashboard.SOFFT.Dashboard.services.interfaces.ISalesService;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-/**
- * Service manages sales offers, offer lines, and the core sales process.
- *
- * <p>Note: the map endpoint uses a slim projection (SalesOfferMapLocationProjection) and maps to
- * the lightweight SalesOfferMapLocationDto so we return minimal payloads suitable for mapping.
- */
 @Service
 @AllArgsConstructor
 @Slf4j
@@ -34,24 +30,127 @@ public class SalesService implements ISalesService {
   private final SalesPersonMapper salesPersonMapper;
   private final NominatimClient nominatimClient;
 
+  private static final Map<String, String> COUNTRY_MAP =
+      Map.ofEntries(
+          Map.entry("DE", "Germany"),
+          Map.entry("DEU", "Germany"),
+          Map.entry("FR", "France"),
+          Map.entry("FRA", "France"),
+          Map.entry("ES", "Spain"),
+          Map.entry("ESP", "Spain"),
+          Map.entry("IT", "Italy"),
+          Map.entry("ITA", "Italy"),
+          Map.entry("NL", "Netherlands"),
+          Map.entry("NLD", "Netherlands"),
+          Map.entry("BE", "Belgium"),
+          Map.entry("BEL", "Belgium"),
+          Map.entry("PT", "Portugal"),
+          Map.entry("PRT", "Portugal"),
+          Map.entry("AT", "Austria"),
+          Map.entry("AUT", "Austria"),
+          Map.entry("CH", "Switzerland"),
+          Map.entry("CHE", "Switzerland"),
+          Map.entry("GB", "United Kingdom"),
+          Map.entry("GBR", "United Kingdom"),
+          Map.entry("UK", "United Kingdom"),
+          Map.entry("IE", "Ireland"),
+          Map.entry("IRL", "Ireland"),
+          Map.entry("DK", "Denmark"),
+          Map.entry("DNK", "Denmark"),
+          Map.entry("SE", "Sweden"),
+          Map.entry("SWE", "Sweden"),
+          Map.entry("NO", "Norway"),
+          Map.entry("NOR", "Norway"),
+          Map.entry("FI", "Finland"),
+          Map.entry("FIN", "Finland"),
+          Map.entry("PL", "Poland"),
+          Map.entry("POL", "Poland"),
+          Map.entry("CZ", "Czechia"),
+          Map.entry("CZE", "Czechia"),
+          Map.entry("SK", "Slovakia"),
+          Map.entry("SVK", "Slovakia"),
+          Map.entry("HU", "Hungary"),
+          Map.entry("HUN", "Hungary"),
+          Map.entry("RO", "Romania"),
+          Map.entry("ROU", "Romania"),
+          Map.entry("BG", "Bulgaria"),
+          Map.entry("BGR", "Bulgaria"),
+          Map.entry("HR", "Croatia"),
+          Map.entry("HRV", "Croatia"),
+          Map.entry("RS", "Serbia"),
+          Map.entry("SRB", "Serbia"),
+          Map.entry("SI", "Slovenia"),
+          Map.entry("SVN", "Slovenia"),
+          Map.entry("AL", "Albania"),
+          Map.entry("ALB", "Albania"),
+          Map.entry("US", "United States"),
+          Map.entry("USA", "United States"),
+          Map.entry("CA", "Canada"),
+          Map.entry("CAN", "Canada"),
+          Map.entry("MX", "Mexico"),
+          Map.entry("MEX", "Mexico"),
+          Map.entry("BR", "Brazil"),
+          Map.entry("BRA", "Brazil"),
+          Map.entry("AR", "Argentina"),
+          Map.entry("ARG", "Argentina"),
+          Map.entry("CL", "Chile"),
+          Map.entry("CHL", "Chile"),
+          Map.entry("CO", "Colombia"),
+          Map.entry("COL", "Colombia"),
+          Map.entry("CN", "China"),
+          Map.entry("CHN", "China"),
+          Map.entry("JP", "Japan"),
+          Map.entry("JPN", "Japan"),
+          Map.entry("KR", "South Korea"),
+          Map.entry("KOR", "South Korea"),
+          Map.entry("IN", "India"),
+          Map.entry("IND", "India"),
+          Map.entry("HK", "Hong Kong"),
+          Map.entry("HKG", "Hong Kong"),
+          Map.entry("SG", "Singapore"),
+          Map.entry("SGP", "Singapore"),
+          Map.entry("TH", "Thailand"),
+          Map.entry("THA", "Thailand"),
+          Map.entry("ID", "Indonesia"),
+          Map.entry("IDN", "Indonesia"),
+          Map.entry("MY", "Malaysia"),
+          Map.entry("MYS", "Malaysia"),
+          Map.entry("PH", "Philippines"),
+          Map.entry("PHL", "Philippines"),
+          Map.entry("VN", "Vietnam"),
+          Map.entry("VNM", "Vietnam"),
+          Map.entry("AE", "United Arab Emirates"),
+          Map.entry("ARE", "United Arab Emirates"),
+          Map.entry("SA", "Saudi Arabia"),
+          Map.entry("SAU", "Saudi Arabia"),
+          Map.entry("IL", "Israel"),
+          Map.entry("ISR", "Israel"),
+          Map.entry("TR", "Turkey"),
+          Map.entry("TUR", "Turkey"),
+          Map.entry("ZA", "South Africa"),
+          Map.entry("ZAF", "South Africa"),
+          Map.entry("EG", "Egypt"),
+          Map.entry("EGY", "Egypt"),
+          Map.entry("MA", "Morocco"),
+          Map.entry("MAR", "Morocco"),
+          Map.entry("NG", "Nigeria"),
+          Map.entry("NGA", "Nigeria"));
+
   @Override
   public SalesPerson findTopSalesPerson() {
     var salesPersonEntity = salesPersonRepository.findTopSalesPerson();
     return salesPersonMapper.toModel(salesPersonEntity);
   }
 
-  /**
-   * Slimmed map-specific location fetch. Uses a projection that returns only the fields needed for
-   * map rendering and for geocoding fallback (country code, street, zip, city).
-   *
-   * <p>If coordinates are missing we call Nominatim (same behaviour as before) and persist them
-   * back to the address row when possible.
-   */
   @Override
   public List<SalesOfferMapLocationDto> findAllSalesOfferLocations(String countryIso) {
     List<SalesOfferMapLocationProjection> projections =
         salesOfferRepository.findAllSalesOfferMapLocations(countryIso);
+
     List<SalesOfferMapLocationDto> result = new ArrayList<>();
+    int missingCoordsCount = 0;
+    int updatedAddressCount = 0;
+    int failedGeocodeCount = 0;
 
     for (SalesOfferMapLocationProjection p : projections) {
       SalesOfferMapLocationDto dto = new SalesOfferMapLocationDto();
@@ -66,56 +165,77 @@ public class SalesService implements ISalesService {
       dto.setAddressLatitude(p.getAddressLatitude());
       dto.setAddressLongitude(p.getAddressLongitude());
 
-      // if missing coordinates, call Nominatim
       if (dto.getAddressLatitude() == null || dto.getAddressLongitude() == null) {
-        log.debug("LAT before calling Nominatim: {}", dto.getAddressLatitude());
+        missingCoordsCount++;
 
-        // Map ISO to readable country name for Nominatim query
-        String countryName =
-            switch (dto.getAddressCountryCode()) {
-              case "ITA" -> "Italy";
-              case "DEU", "DE" -> "Germany";
-              case "FRA", "FR" -> "France";
-              case "ESP", "ES" -> "Spain";
-              case "NLD", "NL" -> "Netherlands";
-              case "GB", "GBR", "UK" -> "United Kingdom";
-              case "USA", "US" -> "United States";
-              default -> dto.getAddressCountryCode(); // fallback
-            };
+        String code = dto.getAddressCountryCode();
+        String countryName = COUNTRY_MAP.getOrDefault(code, code);
 
         StringBuilder sb = new StringBuilder();
-        if (dto.getAddressStreet() != null) sb.append(dto.getAddressStreet()).append(", ");
-        if (dto.getAddressZipCode() != null) sb.append(dto.getAddressZipCode()).append(" ");
-        if (dto.getAddressCity() != null) sb.append(dto.getAddressCity()).append(", ");
-        if (countryName != null) sb.append(countryName);
+        if (dto.getAddressStreet() != null && !dto.getAddressStreet().isBlank())
+          sb.append(dto.getAddressStreet()).append(", ");
+        if (dto.getAddressZipCode() != null && !dto.getAddressZipCode().isBlank())
+          sb.append(dto.getAddressZipCode()).append(" ");
+        if (dto.getAddressCity() != null && !dto.getAddressCity().isBlank())
+          sb.append(dto.getAddressCity()).append(", ");
+        if (countryName != null && !countryName.isBlank()) sb.append(countryName);
 
         String addressQuery = sb.toString().trim();
 
         if (!addressQuery.isEmpty()) {
-          Optional<double[]> coords = nominatimClient.geocode(addressQuery);
-          if (coords.isPresent()) {
-            double[] c = coords.get();
-            dto.setAddressLatitude(c[0]);
-            dto.setAddressLongitude(c[1]);
+          try {
+            Optional<double[]> coordsOpt =
+                nominatimClient.geocodeFull(
+                    dto.getAddressStreet(),
+                    dto.getAddressZipCode(),
+                    dto.getAddressCity(),
+                    countryName);
 
-            log.debug("LAT after calling Nominatim: {}", dto.getAddressLatitude());
+            if (coordsOpt.isPresent()) {
+              double[] c = coordsOpt.get();
 
-            // persist coordinates back to address entity (if addressUuid present)
-            if (dto.getAddressUuid() != null) {
-              Optional<AddressEntity> aeOpt = addressRepository.findById(dto.getAddressUuid());
-              if (aeOpt.isPresent()) {
-                AddressEntity ae = aeOpt.get();
-                ae.setLatitude(BigDecimal.valueOf(c[0]));
-                ae.setLongitude(BigDecimal.valueOf(c[1]));
-                addressRepository.save(ae);
+              dto.setAddressLatitude(c[0]);
+              dto.setAddressLongitude(c[1]);
+
+              if (dto.getAddressUuid() != null) {
+                try {
+                  Optional<AddressEntity> aeOpt = addressRepository.findById(dto.getAddressUuid());
+                  if (aeOpt.isPresent()) {
+                    AddressEntity ae = aeOpt.get();
+                    boolean changed = false;
+
+                    BigDecimal newLat = BigDecimal.valueOf(c[0]);
+                    BigDecimal newLon = BigDecimal.valueOf(c[1]);
+
+                    if (!Objects.equals(ae.getLatitude(), newLat)) {
+                      ae.setLatitude(newLat);
+                      changed = true;
+                    }
+                    if (!Objects.equals(ae.getLongitude(), newLon)) {
+                      ae.setLongitude(newLon);
+                      changed = true;
+                    }
+
+                    if (changed) {
+                      addressRepository.saveAndFlush(ae);
+                      updatedAddressCount++;
+                    }
+                  }
+                } catch (Exception ignored) {
+                  failedGeocodeCount++;
+                }
               }
+
+              try {
+                Thread.sleep(1100);
+              } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+              }
+            } else {
+              failedGeocodeCount++;
             }
-            // be polite to Nominatim and avoid tight loops
-            try {
-              Thread.sleep(1100); // ~1 request per second
-            } catch (InterruptedException ignored) {
-              Thread.currentThread().interrupt();
-            }
+          } catch (Exception ignored) {
+            failedGeocodeCount++;
           }
         }
       }
@@ -127,8 +247,6 @@ public class SalesService implements ISalesService {
   }
 
   public List<String> GetSalesOfferLocations() {
-    List<String> locations = salesOfferRepository.GetSalesOfferLocations();
-
-    return locations;
+    return salesOfferRepository.GetSalesOfferLocations();
   }
 }

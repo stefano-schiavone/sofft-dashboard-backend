@@ -2,6 +2,8 @@ package com.dashboard.SOFFT.dataFaker;
 
 import com.dashboard.SOFFT.Dashboard.repository.*;
 import com.dashboard.SOFFT.Dashboard.repository.entity.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -87,6 +89,151 @@ public class DatabaseInsertionService {
     System.out.println("Database cleanup and data insertion completed successfully!");
   }
 
+  // NOTE: Temporary for loading and reloading Addresses
+  // add to DatabaseInsertionService
+  @PersistenceContext private EntityManager em;
+
+  @Transactional
+  public void cleanAndRegenerateAddresses(int count, boolean reassignToDependents) {
+    System.out.println("Starting address-only cleanup and generation...");
+    Random random = new Random();
+
+    // 1) create & persist a fallback address and flush immediately so it becomes managed
+    AddressEntity fallback = dataFakerService.generateAddressEntity();
+    fallback.setUuid("fallback-" + UUID.randomUUID().toString());
+    fallback.setCompanyName("FALLBACK ADDRESS (TEMP)");
+    if (fallback.getContactAddressId() == null) {
+      fallback.setContactAddressId(-9999);
+    }
+    // persist and flush so fallback exists in DB
+    addressRepository.saveAndFlush(fallback);
+
+    // 2) Perform DB-level bulk updates to point all dependent FK columns to fallback
+    // Delivery: set both from and to to fallback (unconditionally)
+    int updatedDeliveries =
+        em.createQuery("UPDATE DeliveryEntity d SET d.fromAddress = :fb, d.toAddress = :fb")
+            .setParameter("fb", fallback)
+            .executeUpdate();
+    em.flush();
+    System.out.println("Updated " + updatedDeliveries + " delivery rows to fallback");
+
+    // Location.address (if non-nullable) -> set to fallback
+    int updatedLocations =
+        em.createQuery("UPDATE LocationEntity l SET l.address = :fb")
+            .setParameter("fb", fallback)
+            .executeUpdate();
+    em.flush();
+    System.out.println("Updated " + updatedLocations + " location rows to fallback");
+
+    // Seller.address -> set to fallback
+    int updatedSellers =
+        em.createQuery("UPDATE SellerEntity s SET s.address = :fb")
+            .setParameter("fb", fallback)
+            .executeUpdate();
+    em.flush();
+    System.out.println("Updated " + updatedSellers + " seller rows to fallback");
+
+    // If you have more tables referencing address, add similar bulk updates here:
+    // em.createQuery("UPDATE SomeEntity e SET e.address = :fb").setParameter("fb",
+    // fallback).executeUpdate(); em.flush();
+
+    // 3) Delete all addresses except the fallback (DB-level delete)
+    int deleted =
+        em.createQuery("DELETE FROM AddressEntity a WHERE a.uuid <> :fbUuid")
+            .setParameter("fbUuid", fallback.getUuid())
+            .executeUpdate();
+    em.flush();
+    System.out.println("Deleted " + deleted + " old addresses (kept fallback)");
+
+    // 4) Generate and save new addresses, then flush
+    List<AddressEntity> newAddresses =
+        dataFakerService.generateEntities(AddressEntity.class, count);
+    addressRepository.saveAll(newAddresses);
+    addressRepository.flush();
+    // place this after you saveAll(newAddresses) and flush in cleanAndRegenerateAddresses
+    List<CustomerCompanyEntity> companies = customerCompanyRepository.findAll();
+    if (!companies.isEmpty()) {
+      for (AddressEntity addr : newAddresses) {
+        // try to match by contactAddressId -> companyContactId if dataset provides it
+        CustomerCompanyEntity matched = null;
+        if (addr.getContactAddressId() != null) {
+          for (CustomerCompanyEntity c : companies) {
+            if (c.getCompanyContactId() != null
+                && c.getCompanyContactId().equals(addr.getContactAddressId())) {
+              matched = c;
+              break;
+            }
+          }
+        }
+        // fallback: random company
+        if (matched == null) {
+          matched = companies.get(new Random().nextInt(companies.size()));
+        }
+
+        // set owning side (this updates the FK)
+        addr.setCustomerCompany(matched);
+
+        // maintain inverse collection in-memory (optional)
+        if (matched.getAddresses() == null) {
+          matched.setAddresses(new ArrayList<>());
+        }
+        matched.getAddresses().add(addr);
+      }
+
+      // persist the owning side so DB FK is written
+      addressRepository.saveAll(newAddresses);
+      addressRepository.flush();
+
+      // also persist companies if you want the inverse to be stored in DB (not required for FK)
+      customerCompanyRepository.saveAll(companies);
+      customerCompanyRepository.flush();
+    }
+    System.out.println("Generated and saved " + newAddresses.size() + " new addresses");
+
+    // 5) Optionally reassign dependents to the newly generated addresses (in-memory + saveAll)
+    if (reassignToDependents && !newAddresses.isEmpty()) {
+      List<LocationEntity> allLocations = locationRepository.findAll();
+      for (LocationEntity loc : allLocations) {
+        loc.setAddress(newAddresses.get(random.nextInt(newAddresses.size())));
+      }
+      locationRepository.saveAll(allLocations);
+      locationRepository.flush();
+
+      List<SellerEntity> allSellers = sellerRepository.findAll();
+      for (SellerEntity s : allSellers) {
+        s.setAddress(newAddresses.get(random.nextInt(newAddresses.size())));
+      }
+      sellerRepository.saveAll(allSellers);
+      sellerRepository.flush();
+
+      List<DeliveryEntity> allDeliveries = deliveryRepository.findAll();
+      for (DeliveryEntity d : allDeliveries) {
+        AddressEntity from = newAddresses.get(random.nextInt(newAddresses.size()));
+        AddressEntity to;
+        do {
+          to = newAddresses.get(random.nextInt(newAddresses.size()));
+        } while (to.equals(from) && newAddresses.size() > 1);
+        d.setFromAddress(from);
+        d.setToAddress(to);
+      }
+      deliveryRepository.saveAll(allDeliveries);
+      deliveryRepository.flush();
+
+      // 6) delete the fallback address now that everything points to real addresses
+      em.createQuery("DELETE FROM AddressEntity a WHERE a.uuid = :fbUuid")
+          .setParameter("fbUuid", fallback.getUuid())
+          .executeUpdate();
+      em.flush();
+      System.out.println("Deleted fallback address: " + fallback.getUuid());
+    } else {
+      System.out.println(
+          "Left fallback address in place. Set reassignToDependents=true to reassign and remove"
+              + " it.");
+    }
+
+    System.out.println("Address-only cleanup and generation complete");
+  }
+
   /** Clean all tables except users in proper order */
   private void cleanAllTables() {
     System.out.println("Cleaning all tables (except users)...");
@@ -137,15 +284,13 @@ public class DatabaseInsertionService {
     // Generate SalesOfferLines BEFORE CrossSellProducts
     List<SalesOfferLineEntity> salesOfferLines = generateAndSaveSalesOfferLines(800);
 
-    // Generate CrossSellProducts but DON'T save them yet (will save after
-    // relationships)
+    // Generate CrossSellProducts but DON'T save them yet (will save after relationships)
     List<CrossSellProductEntity> crossSellProducts = generateCrossSellProducts(600);
 
     // Generate SalesOffers but DON'T save them yet (will save after relationships)
     List<SalesOfferEntity> salesOffers = generateSalesOffers(4000);
 
-    // Generate SalesOfferOrders but DON'T save them yet (will save after
-    // relationships)
+    // Generate SalesOfferOrders but DON'T save them yet (will save after relationships)
     List<SalesOfferOrderEntity> salesOfferOrders = generateSalesOfferOrders(4000);
 
     // Now build relationships between entities
@@ -222,8 +367,10 @@ public class DatabaseInsertionService {
     buildSalesOfferOrderRelationships(salesOfferOrders, salesOffers, random);
     buildDepotRelationships(depots, salesOffers, random);
 
-    // Save entities with updated relationships
+    // Save entities with updated relationships (IMPORTANT: save addresses after setting
+    // customerCompany)
     saveEntitiesWithRelationships(
+        addresses,
         locations,
         sellers,
         products,
@@ -243,6 +390,7 @@ public class DatabaseInsertionService {
 
   /** Save entities with updated relationships */
   private void saveEntitiesWithRelationships(
+      List<AddressEntity> addresses,
       List<LocationEntity> locations,
       List<SellerEntity> sellers,
       List<ProductEntity> products,
@@ -259,7 +407,11 @@ public class DatabaseInsertionService {
 
     System.out.println("Saving entities with relationships...");
 
-    // Save all entities with their relationships
+    // Persist addresses last/again because they are the FK owning side for customer_company_uuid
+    // Make sure customer companies already exist (they were saved earlier). Now persist the owning
+    // side.
+    addressRepository.saveAll(addresses);
+
     locationRepository.saveAll(locations);
     sellerRepository.saveAll(sellers);
     productRepository.saveAll(products);

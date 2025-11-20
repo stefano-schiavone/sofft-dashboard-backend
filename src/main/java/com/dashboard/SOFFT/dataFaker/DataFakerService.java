@@ -103,8 +103,21 @@ public class DataFakerService {
     AddressEntity source = predefinedAddresses.get(index);
 
     AddressEntity address = new AddressEntity();
-    address.setUuid(UUID.randomUUID().toString());
-    address.setContactAddressId(source.getContactAddressId());
+
+    // Preserve the UUID from the JSON dataset when present, otherwise generate a new one
+    if (source.getUuid() != null && !source.getUuid().isBlank()) {
+      address.setUuid(source.getUuid());
+    } else {
+      address.setUuid(UUID.randomUUID().toString());
+    }
+
+    // Preserve contactAddressId if present; otherwise generate a fallback id
+    if (source.getContactAddressId() != null) {
+      address.setContactAddressId(source.getContactAddressId());
+    } else {
+      address.setContactAddressId(contactAddressIdCounter.getAndIncrement());
+    }
+
     address.setCompanyName(source.getCompanyName());
     address.setCountryCode(source.getCountryCode());
     address.setCity(source.getCity());
@@ -112,6 +125,13 @@ public class DataFakerService {
     address.setZipCode(source.getZipCode());
     address.setArea(source.getArea());
     address.setType(source.getType());
+
+    // preserve geolocation if present
+    address.setLatitude(source.getLatitude());
+    address.setLongitude(source.getLongitude());
+
+    // customerCompany will be set when creating relationships (so keep null here)
+    address.setCustomerCompany(null);
 
     return address;
   }
