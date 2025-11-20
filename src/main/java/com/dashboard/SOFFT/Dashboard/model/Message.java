@@ -2,7 +2,7 @@ package com.dashboard.SOFFT.Dashboard.model;
 
 import java.time.LocalDateTime;
 
-import com.dashboard.SOFFT.Dashboard.repository.entity.UserEntity;
+import com.dashboard.SOFFT.Dashboard.enums.SenderType;
 
 import lombok.Builder;
 import lombok.Data;
@@ -11,13 +11,13 @@ import lombok.Data;
 @Builder
 public class Message {
 
-    private Long id;
+    private String id;
 
-    private UserEntity sender;
+    private SenderType sender;
+
+    private String username;
 
     private String content;
 
     private LocalDateTime date;
-
-    private Integer roomId;
 }
