@@ -8,4 +8,6 @@ public interface ISalesService {
   SalesPerson findTopSalesPerson();
 
   List<SalesOfferMapLocationDto> findAllSalesOfferLocations(String countryIso);
+
+  List<String> GetSalesOfferLocations();
 }
