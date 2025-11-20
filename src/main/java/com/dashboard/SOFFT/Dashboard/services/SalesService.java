@@ -125,4 +125,10 @@ public class SalesService implements ISalesService {
 
     return result;
   }
+
+  public List<String> GetSalesOfferLocations() {
+    List<String> locations = salesOfferRepository.GetSalesOfferLocations();
+
+    return locations;
+  }
 }

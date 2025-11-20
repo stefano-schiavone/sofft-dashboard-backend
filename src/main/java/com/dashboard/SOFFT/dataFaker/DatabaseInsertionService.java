@@ -123,8 +123,8 @@ public class DatabaseInsertionService {
     List<PortEntity> ports = generateAndSavePorts(30);
     List<PriceEntity> prices = generateAndSavePrices(1000);
     List<PriceBreakdownEntity> priceBreakdowns = generateAndSavePriceBreakdowns(800);
-    List<AddressEntity> addresses = generateAndSaveAddresses(400);
-    List<CustomerCompanyEntity> customerCompanies = generateAndSaveCustomerCompanies(200);
+    List<AddressEntity> addresses = generateAndSaveAddresses(1000);
+    List<CustomerCompanyEntity> customerCompanies = generateAndSaveCustomerCompanies(1000);
     List<PersonEntity> persons = generateAndSavePersons(600);
     List<LocationEntity> locations = generateAndSaveLocations(300);
     List<SellerEntity> sellers = generateAndSaveSellers(150);
@@ -142,11 +142,11 @@ public class DatabaseInsertionService {
     List<CrossSellProductEntity> crossSellProducts = generateCrossSellProducts(600);
 
     // Generate SalesOffers but DON'T save them yet (will save after relationships)
-    List<SalesOfferEntity> salesOffers = generateSalesOffers(600);
+    List<SalesOfferEntity> salesOffers = generateSalesOffers(4000);
 
     // Generate SalesOfferOrders but DON'T save them yet (will save after
     // relationships)
-    List<SalesOfferOrderEntity> salesOfferOrders = generateSalesOfferOrders(400);
+    List<SalesOfferOrderEntity> salesOfferOrders = generateSalesOfferOrders(4000);
 
     // Now build relationships between entities
     buildRelationshipsBetweenSavedEntities(

@@ -19,6 +19,8 @@ import com.dashboard.SOFFT.Dashboard.repository.entity.SalesPersonEntity;
 import com.dashboard.SOFFT.Dashboard.repository.entity.SellerEntity;
 import com.dashboard.SOFFT.Dashboard.repository.entity.ShippingEntity;
 import com.dashboard.SOFFT.Dashboard.repository.entity.UserEntity;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -37,11 +39,11 @@ public class DataFakerService {
   private final AtomicInteger depotIdCounter = new AtomicInteger(1);
   private final AtomicInteger productIdCounter = new AtomicInteger(1);
   private final AtomicInteger truckIdCounter = new AtomicInteger(1);
-
-  private final String[] countryCodes = {"USA", "GBR", "FRA", "DEU", "ITA"};
+  private List<AddressEntity> predefinedAddresses;
 
   public DataFakerService() {
     this.faker = new Faker();
+    this.predefinedAddresses = loadAddressesFromJson();
   }
 
   // Generate multiple entities
@@ -82,20 +84,35 @@ public class DataFakerService {
         };
   }
 
-  // Address Entity Faker
+  private List<AddressEntity> loadAddressesFromJson() {
+    try {
+      ObjectMapper mapper = new ObjectMapper();
+      InputStream input = getClass().getResourceAsStream("/data/addresses.json");
+      return Arrays.asList(mapper.readValue(input, AddressEntity[].class));
+    } catch (Exception e) {
+      throw new RuntimeException("Failed to load addresses.json", e);
+    }
+  }
+
+  private AtomicInteger addressIndex = new AtomicInteger(0);
+
   public AddressEntity generateAddressEntity() {
+
+    int index = addressIndex.getAndUpdate(i -> (i + 1) % predefinedAddresses.size());
+
+    AddressEntity source = predefinedAddresses.get(index);
+
     AddressEntity address = new AddressEntity();
     address.setUuid(UUID.randomUUID().toString());
-    address.setContactAddressId(contactAddressIdCounter.getAndIncrement());
-    address.setCompanyName(faker.company().name());
-    // address.setCountryCode(faker.address().countryCode());
-    address.setCountryCode(faker.options().option(countryCodes));
-    address.setCity(faker.address().city());
-    address.setStreet(faker.address().streetAddress());
-    address.setZipCode(faker.address().zipCode());
-    address.setArea(faker.address().stateAbbr());
-    address.setType(faker.number().numberBetween(1, 5));
-    // customerCompany will be set when creating relationships
+    address.setContactAddressId(source.getContactAddressId());
+    address.setCompanyName(source.getCompanyName());
+    address.setCountryCode(source.getCountryCode());
+    address.setCity(source.getCity());
+    address.setStreet(source.getStreet());
+    address.setZipCode(source.getZipCode());
+    address.setArea(source.getArea());
+    address.setType(source.getType());
+
     return address;
   }
 

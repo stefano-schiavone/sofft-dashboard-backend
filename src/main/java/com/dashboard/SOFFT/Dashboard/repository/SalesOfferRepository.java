@@ -414,4 +414,16 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
       nativeQuery = true)
   List<SalesOfferMapLocationProjection> findAllSalesOfferMapLocations(
       @Param("countryIso") String countryIso);
+
+  @Query(
+      value =
+          """
+          SELECT
+             a.country_code AS addressCountryCode
+             FROM sales_offer so
+             INNER JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
+             LEFT JOIN address a ON a.customer_company_uuid = so.customer_company_uuid
+          """,
+      nativeQuery = true)
+  List<String> GetSalesOfferLocations();
 }
