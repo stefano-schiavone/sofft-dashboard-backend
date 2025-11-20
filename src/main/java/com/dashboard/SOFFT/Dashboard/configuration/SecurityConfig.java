@@ -49,12 +49,12 @@ public class SecurityConfig {
         .sessionManagement(
             session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(
-            authorize ->
-                authorize
-                    .requestMatchers("/api/auth/login", "/api/ai/ask", "/sales/**", "/ws/**", "/api/ai/**")
-                    .permitAll()
-                    .anyRequest()
-                    .authenticated())
+            authorize -> authorize
+                .requestMatchers("/api/auth/login", "/api/ai/ask", "/sales/**", "/ws/**", "/api/ai/**")
+                .permitAll()
+                .anyRequest()
+                .authenticated())
+
         .cors(withDefaults())
         .authenticationProvider(authenticationProvider())
         .addFilterBefore(jwtAuthentificationFilter, UsernamePasswordAuthenticationFilter.class);
