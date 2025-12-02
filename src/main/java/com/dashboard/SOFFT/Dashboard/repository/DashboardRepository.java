@@ -49,7 +49,7 @@ public interface DashboardRepository extends JpaRepository<SalesOfferEntity, Str
             SELECT TOP 1 a.country_code
             FROM sales_offer so
             JOIN customer_company cc ON cc.uuid = so.customer_company_uuid
-            JOIN address a ON a.uuid = cc.address_uuid 
+            JOIN address a ON a.contact_address_id = cc.company_contact_id 
             WHERE MONTH(so.created_at) = 10
             GROUP BY a.country_code
             ORDER BY COUNT(*) DESC
