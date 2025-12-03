@@ -1,7 +1,6 @@
 package com.dashboard.SOFFT.Dashboard.model;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 import lombok.*;
 
 @Getter
@@ -10,10 +9,9 @@ import lombok.*;
 @NoArgsConstructor
 public class SalesOfferOrder {
 
-  @Setter(AccessLevel.NONE)
-  private String orderId = UUID.randomUUID().toString();
+   private String orderId;
 
-  private SalesOffer salesOffer;
+   private SalesOffer salesOffer;
 
-  private LocalDateTime createdAt;
+   private LocalDateTime createdAt;
 }

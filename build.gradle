@@ -31,8 +31,9 @@ dependencies {
     // Starter dependencies
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'com.google.code.gson:gson:2.10.1'
 
-    // Auth required 
+    // Auth required
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
@@ -62,7 +63,7 @@ dependencies {
 
     // Datafaker for generating fake data
     implementation 'net.datafaker:datafaker:1.9.0'
-    
+
     // Dev tools
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
@@ -76,6 +77,7 @@ dependencies {
 tasks.named('compileJava') {
     options.annotationProcessorPath = configurations.annotationProcessor
     options.compilerArgs << '-Amapstruct.defaultComponentModel=spring'
+    options.compilerArgs += "-parameters"
 }
 
 tasks.named('test') {
