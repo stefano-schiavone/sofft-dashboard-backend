@@ -6,10 +6,12 @@ import com.dashboard.SOFFT.Dashboard.repository.AddressRepository;
 import com.dashboard.SOFFT.Dashboard.repository.SalesOfferRepository;
 import com.dashboard.SOFFT.Dashboard.repository.SalesPersonRepository;
 import com.dashboard.SOFFT.Dashboard.repository.entity.AddressEntity;
+import com.dashboard.SOFFT.Dashboard.repository.entity.SalesOfferEntity;
 import com.dashboard.SOFFT.Dashboard.repository.mapper.SalesPersonMapper;
-import com.dashboard.SOFFT.Dashboard.repository.projection.SalesOfferMapLocationProjection;
 import com.dashboard.SOFFT.Dashboard.services.interfaces.ISalesService;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import lombok.AllArgsConstructor;
@@ -32,32 +34,47 @@ public class SalesService implements ISalesService {
       return salesPersonMapper.toModel(salesPersonEntity);
    }
 
-   /**
-    * NOTE: synchronous geocoding removed. This method now marks addresses that
-    * miss coordinates as
-    * IN_PROGRESS so the GeocodeWorker will pick them up asynchronously.
-    */
+   // existing single-arg delegates to the three-arg variant
    @Override
    public List<SalesOfferMapLocationDto> findAllSalesOfferLocations(String countryIso) {
-      List<SalesOfferMapLocationProjection> projections = salesOfferRepository
-            .findAllSalesOfferMapLocations(countryIso);
+      return findAllSalesOfferLocations(countryIso, null, null);
+   }
+
+   @Override
+   public List<SalesOfferMapLocationDto> findAllSalesOfferLocations(String countryIso, LocalDateTime startDate,
+         LocalDateTime endDate) {
+      // Use the JPQL method which respects date filters
+      List<SalesOfferEntity> offers = salesOfferRepository.findOffersWithAddressByCountryAndDate(countryIso, startDate,
+            endDate);
 
       List<SalesOfferMapLocationDto> result = new ArrayList<>();
       int missingCoordsCount = 0;
       int markedForAsyncCount = 0;
 
-      for (SalesOfferMapLocationProjection p : projections) {
+      for (SalesOfferEntity so : offers) {
          SalesOfferMapLocationDto dto = new SalesOfferMapLocationDto();
+         dto.setSalesOfferUuid(so.getUuid());
+         dto.setCustomerCompanyName(so.getCustomerCompany() != null ? so.getCustomerCompany().getName() : null);
 
-         dto.setSalesOfferUuid(p.getSalesOfferUuid());
-         dto.setCustomerCompanyName(p.getCustomerCompanyName());
-         dto.setAddressUuid(p.getAddressUuid());
-         dto.setAddressCountryCode(p.getAddressCountryCode());
-         dto.setAddressCity(p.getAddressCity());
-         dto.setAddressStreet(p.getAddressStreet());
-         dto.setAddressZipCode(p.getAddressZipCode());
-         dto.setAddressLatitude(p.getAddressLatitude());
-         dto.setAddressLongitude(p.getAddressLongitude());
+         // Choose first address (if a company has multiple addresses you may want a
+         // different strategy)
+         var addresses = (so.getCustomerCompany() != null) ? so.getCustomerCompany().getAddresses() : null;
+         AddressEntity chosen = null;
+         if (addresses != null && !addresses.isEmpty()) {
+            chosen = addresses.iterator().next(); // first address
+         }
+
+         if (chosen != null) {
+            dto.setAddressUuid(chosen.getUuid());
+            dto.setAddressCountryCode(chosen.getCountryCode());
+            dto.setAddressCity(chosen.getCity());
+            dto.setAddressStreet(chosen.getStreet());
+            dto.setAddressZipCode(chosen.getZipCode());
+            dto.setAddressLatitude(chosen.getLatitude().doubleValue());
+            dto.setAddressLongitude(chosen.getLongitude().doubleValue());
+         } else {
+            dto.setAddressUuid(null);
+         }
 
          if (dto.getAddressLatitude() == null || dto.getAddressLongitude() == null) {
             missingCoordsCount++;
@@ -75,30 +92,51 @@ public class SalesService implements ISalesService {
                         ae.setGeocodeStatus("IN_PROGRESS");
                         addressRepository.saveAndFlush(ae);
                         markedForAsyncCount++;
-                        System.out.println(
-                              "SalesService: marked address " + ae.getUuid() + " as IN_PROGRESS for async geocoding");
+                        log.info("SalesService: marked address {} as IN_PROGRESS for async geocoding", ae.getUuid());
                      } else {
-                        System.out.println("SalesService: address " + ae.getUuid() + " already IN_PROGRESS");
+                        log.debug("SalesService: address {} already IN_PROGRESS", ae.getUuid());
                      }
                   } else {
-                     System.out.println("SalesService: address uuid " + dto.getAddressUuid() + " not found");
+                     log.debug("SalesService: address uuid {} not found", dto.getAddressUuid());
                   }
                } catch (Exception e) {
-                  System.out.println("SalesService: failed to mark address " + dto.getAddressUuid()
-                        + " for async geocoding: " + e.getMessage());
+                  log.warn("SalesService: failed to mark address {} for async geocoding: {}", dto.getAddressUuid(),
+                        e.getMessage());
                }
             } else {
-               System.out.println("SalesService: no address uuid available for sales offer " + dto.getSalesOfferUuid());
+               log.debug("SalesService: no address uuid available for sales offer {}", dto.getSalesOfferUuid());
             }
          }
 
          result.add(dto);
       }
 
-      System.out.println("SalesService: total projections=" + projections.size() + " missingCoords="
-            + missingCoordsCount + " markedForAsync=" + markedForAsyncCount);
+      log.info("SalesService: returned offers={}, missingCoords={}, markedForAsync={}", offers.size(),
+            missingCoordsCount, markedForAsyncCount);
 
       return result;
+   }
+
+   /**
+    * Returns a HashMap mapping country_code -> number of offers, optionally
+    * filtered by date range.
+    */
+   @Override
+   public HashMap<String, Integer> getSalesOfferNumbers(LocalDateTime startDate, LocalDateTime endDate) {
+      // Use a repository helper that returns the country codes in the date range
+      List<String> locations = salesOfferRepository.GetSalesOfferLocationsByDate(startDate, endDate);
+      HashMap<String, Integer> numbersMap = new HashMap<>();
+
+      for (String loc : locations) {
+         int currentNumber = numbersMap.getOrDefault(loc, 0);
+         numbersMap.put(loc, currentNumber + 1);
+      }
+
+      numbersMap.remove(null);
+
+      log.debug("SalesService:getSalesOfferNumbers -> {}", numbersMap);
+
+      return numbersMap;
    }
 
    public List<String> GetSalesOfferLocations() {
