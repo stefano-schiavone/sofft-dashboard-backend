@@ -9,16 +9,15 @@ import lombok.*;
 @NoArgsConstructor
 public class CrossSellProduct {
 
-  @Setter(AccessLevel.NONE)
-  private String uuid = UUID.randomUUID().toString();
+   private String uuid = UUID.randomUUID().toString();
 
-  private Price originalPrice;
+   private Price originalPrice;
 
-  private Price price;
+   private Price price;
 
-  private String label;
+   private String label;
 
-  private String type; // document/service/product/other
+   private String type; // document/service/product/other
 
-  private SalesOfferLine salesOfferLine;
+   private SalesOfferLine salesOfferLine;
 }
