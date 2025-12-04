@@ -23,8 +23,10 @@ public class MessageService implements IMessageService {
     private final IAiService aiService;
 
     @Override
-    public Message response(MessageDTO messageDto, UserDetails userDetails) {
-        if (messageDto.getContent() == null) {
+    public Message response(MessageDTO messageDto, UserDetails userDetails) 
+    {
+        if (messageDto.getContent() == null) 
+        {
             throw new IllegalArgumentException("Content cannot be null.");
         }
 
@@ -32,17 +34,27 @@ public class MessageService implements IMessageService {
                 .username(userDetails.getUsername()).build();
 
         storeMessage(message);
+        String userText = message.getContent().trim().toLowerCase();
         String aiContent;
 
-        if (message.getContent().startsWith("October")) {
-            aiContent = aiService.getOctoberSalesSummary();
-        } else {
+        if (userText.contains("last month") || userText.contains("summary") || userText.contains("report") ||userText.contains("performance")) 
+        {
+            aiContent = aiService.getLastMonthSalesSummary();
+        } 
+
+        else 
+        { 
             aiContent = aiService.askAi(message.getContent());
         }
 
+        //store message in the DB
         MessageEntity aiEntity = storeMessage(
-                Message.builder().content(aiContent).sender(SenderType.BOT).username(userDetails.getUsername())
-                        .build());
+                Message.builder()
+                        .content(aiContent)
+                        .sender(SenderType.BOT)
+                        .username(userDetails.getUsername())
+                        .build()
+        );
 
         return messageMapper.toModel(aiEntity);
     }

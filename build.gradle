@@ -18,7 +18,6 @@ repositories {
     mavenCentral()
     maven { url 'https://repo.spring.io/release' }
     maven { url 'https://repo.spring.io/milestone' }
-    // maven { url 'https://repo.spring.io/snapshot' }
 }
 
 dependencyManagement {
@@ -60,6 +59,8 @@ dependencies {
     // Lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
 
     // Datafaker for generating fake data
     implementation 'net.datafaker:datafaker:1.9.0'
