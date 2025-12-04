@@ -1,51 +1,41 @@
 package com.dashboard.SOFFT.Dashboard.controllers;
 
-import com.dashboard.SOFFT.Dashboard.dto.OctoberSalesData;   
-import com.dashboard.SOFFT.Dashboard.services.interfaces.IAiService;
+import lombok.AllArgsConstructor;
 
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
+import java.security.Principal;
+
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+
+import com.dashboard.SOFFT.Dashboard.dto.MessageDTO;
+import com.dashboard.SOFFT.Dashboard.model.Message;
+import com.dashboard.SOFFT.Dashboard.services.interfaces.IAiService;
+import com.dashboard.SOFFT.Dashboard.services.interfaces.IMessageService;
 
 @RestController
 @RequestMapping("/api/ai")
-@RequiredArgsConstructor
+@AllArgsConstructor
 public class AiController {
 
+    private final SimpMessagingTemplate messagingTemplate;
+    private final IMessageService messageService;
     private final IAiService aiService;
 
-    @GetMapping("/ask")
-    public ResponseEntity<?> ask(@RequestParam String prompt) {
-        try {
-            if (prompt == null || prompt.trim().isEmpty()) {
-                return ResponseEntity.badRequest().body(new ErrorResponse("Prompt cannot be empty"));
-            }
+    @SuppressWarnings("null")
+    @MessageMapping("/chat")
+    public void sendMessage(MessageDTO message, Principal principal) {
+        UserDetails user = (UserDetails) ((Authentication) principal).getPrincipal();
+        Message response = messageService.response(message, user);
 
-            String output = aiService.askAi(prompt);
-            return ResponseEntity.ok(new AiResponse(output));
-
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError()
-                .body(new ErrorResponse("AI service unavailable: " + e.getMessage()));
-        }
+        System.out.println("sent the message.");
+        messagingTemplate.convertAndSendToUser(user.getUsername(), "/queue/messages", response);
     }
 
-    @GetMapping("/ask/october-summary")
-    public ResponseEntity<?> getOctoberSalesSummary() {
-        try {
-            String output = aiService.getOctoberSalesSummary();
-            return ResponseEntity.ok(new AiResponse(output));
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError()
-                .body(new ErrorResponse("Failed to generate October summary: " + e.getMessage()));
-        }
+    @GetMapping("/last-month-summary")
+    public String getLastMonthSummary() {
+        return aiService.getLastMonthSalesSummary();
     }
-
-    @GetMapping("/october-data")
-    public OctoberSalesData getOctoberData() {
-        return new OctoberSalesData();
-    }
-
-    public record AiResponse(String output) {}
-    public record ErrorResponse(String error) {}
 }

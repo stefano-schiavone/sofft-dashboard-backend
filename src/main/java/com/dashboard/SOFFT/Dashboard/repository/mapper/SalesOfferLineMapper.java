@@ -14,7 +14,6 @@ import org.mapstruct.factory.Mappers;
       ProductMapper.class,
       PriceMapper.class,
       DeliveryMapper.class,
-      CrossSellProductMapper.class,
       CustomerCompanyMapper.class,
       PriceBreakdownMapper.class,
       DiscountMapper.class

@@ -7,7 +7,6 @@ import org.mapstruct.factory.Mappers;
 
 @Mapper(componentModel = "spring", uses = {
     PriceMapper.class,
-    SalesOfferLineMapper.class
 })
 public interface CrossSellProductMapper {
 

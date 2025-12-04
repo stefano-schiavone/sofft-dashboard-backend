@@ -1,6 +1,5 @@
 package com.dashboard.SOFFT.Dashboard.model;
 
-import java.util.UUID;
 import lombok.*;
 
 @Getter
@@ -9,24 +8,23 @@ import lombok.*;
 @NoArgsConstructor
 public class Delivery {
 
-  @Setter(AccessLevel.NONE)
-  private String uuid = UUID.randomUUID().toString();
+   private String uuid;
 
-  // Many deliveries can reference one "from" address
-  private Address fromAddress;
+   // Many deliveries can reference one "from" address
+   private Address fromAddress;
 
-  // Many deliveries can reference one "to" address
-  private Address toAddress;
+   // Many deliveries can reference one "to" address
+   private Address toAddress;
 
-  private String incoterm;
+   private String incoterm;
 
-  private String destinationCountryCode;
+   private String destinationCountryCode;
 
-  private Integer transportDays;
+   private Integer transportDays;
 
-  private Double originalPrice;
+   private Double originalPrice;
 
-  private Double price;
+   private Double price;
 
-  private Shipping shipping;
+   private Shipping shipping;
 }

@@ -9,7 +9,7 @@ import org.mapstruct.factory.Mappers;
 /** Maps between Product (model) and ProductEntity (JPA entity) */
 @Mapper(
     componentModel = "spring",
-    uses = {LocationMapper.class, SellerMapper.class, DepotMapper.class})
+    uses = {LocationMapper.class, SellerMapper.class})
 public interface ProductMapper {
 
   ProductMapper INSTANCE = Mappers.getMapper(ProductMapper.class);

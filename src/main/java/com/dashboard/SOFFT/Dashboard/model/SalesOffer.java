@@ -2,7 +2,7 @@ package com.dashboard.SOFFT.Dashboard.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.UUID;
+import java.util.List;
 import lombok.*;
 
 @Getter
@@ -11,34 +11,33 @@ import lombok.*;
 @NoArgsConstructor
 public class SalesOffer {
 
-  @Setter(AccessLevel.NONE)
-  private String uuid = UUID.randomUUID().toString();
+   private String uuid;
 
-  private Integer ticketId;
+   private Integer ticketId;
 
-  private String referenceId;
+   private String referenceId;
 
-  private Integer status;
+   private Integer status;
 
-  private LocalDateTime expiresAt;
+   private LocalDateTime expiresAt;
 
-  private String currency;
+   private String currency;
 
-  private BigDecimal exchangeRate;
+   private BigDecimal exchangeRate;
 
-  private Discount discount;
+   private Discount discount;
 
-  private CustomerCompany customerCompany;
+   private CustomerCompany customerCompany;
 
-  private SalesOfferLine salesOfferLines;
+   private List<SalesOfferLine> salesOfferLines;
 
-  private SalesPerson salesPerson;
+   private SalesPerson salesPerson;
 
-  private LocalDateTime createdAt;
+   private LocalDateTime createdAt;
 
-  private LocalDateTime updatedAt;
+   private LocalDateTime updatedAt;
 
-  private Price totalPriceExcludingVat;
+   private Price totalPriceExcludingVat;
 
-  private PriceBreakdown priceBreakdown;
+   private PriceBreakdown priceBreakdown;
 }
