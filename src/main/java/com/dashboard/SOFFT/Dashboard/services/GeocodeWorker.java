@@ -17,11 +17,14 @@ public class GeocodeWorker {
    private final AddressRepository repository;
    private final NominatimClient geocoder;
    private final AddressMapper mapper;
+   private final AddressEventService addressEventService;
 
-   public GeocodeWorker(AddressRepository repository, NominatimClient geocoder, AddressMapper mapper) {
+   public GeocodeWorker(AddressRepository repository, NominatimClient geocoder, AddressMapper mapper,
+         AddressEventService addressEventService) {
       this.repository = repository;
       this.geocoder = geocoder;
       this.mapper = mapper;
+      this.addressEventService = addressEventService;
    }
 
    // Runs every 500ms
@@ -88,10 +91,31 @@ public class GeocodeWorker {
          return;
       }
 
+      try {
+         repository.markInProgress(uuid.toString()); // implement this if not existing
+         a.setGeocodeStatus("IN_PROGRESS");
+         try {
+            addressEventService.sendAddressUpdate(a);
+         } catch (Exception ex) {
+            System.out.println("Failed to notify listeners (IN_PROGRESS) for " + uuid + ": " + ex.getMessage());
+         }
+      } catch (Exception ex) {
+         System.out.println("Failed to mark IN_PROGRESS for " + uuid + ": " + ex.getMessage());
+      }
+
       GeocodeResult r = geocoder.geocodeWithRateLimit(a);
 
       if (r.isSuccess()) {
          repository.markSuccess(uuid.toString(), r.getLat(), r.getLon(), r.getProvider());
+         // Update the in-memory model and notify using eventService
+         a.setLatitude(r.getLat());
+         a.setLongitude(r.getLon());
+         a.setGeocodeStatus("SUCCESS");
+         try {
+            addressEventService.sendAddressUpdate(a);
+         } catch (Exception ex) {
+            System.out.println("Failed to notify listeners for " + uuid + ": " + ex.getMessage());
+         }
          System.out.println(
                "GeocodeWorker.processId: success for " + uuid + " -> lat=" + r.getLat() + " lon=" + r.getLon());
       } else if (r.isRetryable()) {
