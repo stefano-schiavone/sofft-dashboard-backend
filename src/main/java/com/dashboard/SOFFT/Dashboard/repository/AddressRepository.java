@@ -48,6 +48,15 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
    @Transactional
    @Query(value = """
          UPDATE address
+         SET geocode_status = 'IN_PROGRESS'
+         WHERE uuid = :uuid
+         """, nativeQuery = true)
+   void markInProgress(String uuid);
+
+   @Modifying
+   @Transactional
+   @Query(value = """
+         UPDATE address
          SET latitude = :lat,
              longitude = :lon,
              geocode_status = 'SUCCESS'
