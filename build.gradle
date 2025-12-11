@@ -91,14 +91,13 @@ dependencies {
     // Database driver
     runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc'
 
-    // Model-Entity Mapping - FIXED VERSION
-    implementation 'org.mapstruct:mapstruct:1.6.2'
-    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
-
-    // Lombok - FIXED VERSION CONSISTENCY
+    // Lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
-    annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+
+    // Model-Entity Mapping
+    implementation 'org.mapstruct:mapstruct:1.6.2'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
 
     // Datafaker for generating fake data
     implementation 'net.datafaker:datafaker:1.9.0'
