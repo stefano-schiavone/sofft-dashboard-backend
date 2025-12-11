@@ -2,6 +2,9 @@ package com.dashboard.SOFFT.Dashboard.repository;
 
 import java.util.List;
 import com.dashboard.SOFFT.Dashboard.repository.entity.DeliveryEntity;
+
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -16,4 +19,6 @@ public interface DeliveryRepository extends JpaRepository<DeliveryEntity, String
         ORDER BY d.incoterm ASC
     """, nativeQuery = true)
     List<String> findAllIncoterms();
+    List<DeliveryEntity> findByFromAddressIsNullOrToAddressIsNullOrShippingIsNull();
+
 }

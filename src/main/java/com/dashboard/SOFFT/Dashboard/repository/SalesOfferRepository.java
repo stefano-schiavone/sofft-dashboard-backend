@@ -13,6 +13,19 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UUID> {
+  @Query("SELECT s FROM SalesOfferEntity s WHERE s.expiresAt < CURRENT_DATE AND s.status = 1")
+  List<SalesOfferEntity> findExpiredSalesOffers();
+
+  @Query("SELECT s FROM SalesOfferEntity s WHERE s.status = 1 AND s.createdAt < :sevenDaysAgo")
+  List<SalesOfferEntity> findPendingSalesOffers(LocalDateTime sevenDaysAgo);
+
+  // expired active offers
+  @Query("SELECT s FROM SalesOfferEntity s WHERE s.expiresAt < CURRENT_TIMESTAMP AND s.status = 2")
+  List<SalesOfferEntity> findExpiredActiveOffers();
+
+  // missing prices
+  @Query("SELECT s FROM SalesOfferEntity s LEFT JOIN s.totalPriceExcludingVat p WHERE s.totalPriceExcludingVat IS NOT NULL AND p IS NULL")
+  List<SalesOfferEntity> findMissingPrices();
 
    // Status Breakdown
    @Query("SELECT o.status, COUNT(o) FROM SalesOfferEntity o GROUP BY o.status")
@@ -280,6 +293,16 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
 		@Param("vehicleTypesStr") String vehicleTypesStr,
 		@Param("incotermsStr") String incotermsStr
 	);
+  @Query(
+      value =
+          """
+          SELECT AVG(d.transport_days) AS avg_lead_time
+          FROM sales_offer_line sol
+          JOIN delivery d ON sol.delivery_uuid = d.uuid
+          WHERE d.transport_days IS NOT NULL
+          """,
+      nativeQuery = true)
+  Double getAverageLeadTime();
 
 	// Group by Year (> 365 days)
 	@Query(value = """
@@ -700,14 +723,14 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          """, nativeQuery = true)
    List<Object[]> getTotalOffersAndValue();
 
-   @Query(value = """
-         SELECT AVG(d.transport_days) AS avg_lead_time
-         FROM sales_offer_line sol
-         JOIN sales_offer so ON sol.uuid = so.sales_offer_lines_uuid
-         JOIN delivery d ON sol.delivery_uuid = d.uuid
-         WHERE d.transport_days IS NOT NULL
-         """, nativeQuery = true)
-   Double getAverageLeadTime();
+//    @Query(value = """
+//          SELECT AVG(d.transport_days) AS avg_lead_time
+//          FROM sales_offer_line sol
+//          JOIN sales_offer so ON sol.uuid = so.sales_offer_lines_uuid
+//          JOIN delivery d ON sol.delivery_uuid = d.uuid
+//          WHERE d.transport_days IS NOT NULL
+//          """, nativeQuery = true)
+//    Double getAverageLeadTime();
 
    // Offers per company by country
    @Query("""
