@@ -11,6 +11,9 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface CrossSellProductRepository extends JpaRepository<CrossSellProductEntity, String> {
+    @Query("SELECT c FROM CrossSellProductEntity c LEFT JOIN c.originalPrice p WHERE c.originalPrice IS NULL OR p.uuid IS NULL")
+    List<CrossSellProductEntity> findCrossSellProductsMissingPrice();
+
     @Query(value = "SELECT TOP 5 " +
                     "p.type, " +
                     "SUM(price.amount) AS revenue " +
