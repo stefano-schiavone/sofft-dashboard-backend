@@ -35,17 +35,7 @@ public class MessageService implements IMessageService {
 
         storeMessage(message);
         String userText = message.getContent().trim().toLowerCase();
-        String aiContent;
-
-        if (userText.contains("last month") || userText.contains("summary") || userText.contains("report") ||userText.contains("performance")) 
-        {
-            aiContent = aiService.getLastMonthSalesSummary();
-        } 
-
-        else 
-        { 
-            aiContent = aiService.askAi(message.getContent());
-        }
+        String aiContent = aiService.askAi(userText);
 
         //store message in the DB
         MessageEntity aiEntity = storeMessage(
