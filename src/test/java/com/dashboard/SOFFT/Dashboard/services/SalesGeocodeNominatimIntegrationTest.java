@@ -35,12 +35,11 @@ import org.springframework.web.client.RestTemplate;
  */
 @Disabled("Runs against the real Nominatim API — Best to disable for CI")
 @DisplayName("REAL Nominatim: GeocodeWorker should geocode an address and mark success")
-class SalesGeocodeWorkerNominatimIntegrationTest {
+class SalesGeocodeNominatimIntegrationTest {
 
    // Real NominatimClient but override pause() to avoid sleeping between attempts
    private final NominatimClient realNominatimClient = new NominatimClient(new RestTemplate()) {
-      @Override
-      protected void pause() {
+      public void pause() {
          // no-op for faster interactive testing
       }
    };
@@ -50,6 +49,9 @@ class SalesGeocodeWorkerNominatimIntegrationTest {
       // Mock repository and mapper
       AddressRepository repository = mock(AddressRepository.class);
       AddressMapper mapper = mock(AddressMapper.class);
+      
+      // --- FIX: Mock the new AddressEventService dependency ---
+      AddressEventService addressEventService = mock(AddressEventService.class);
 
       // Prepare a UUID and stub repository/mapper behaviour
       UUID uuid = UUID.randomUUID();
@@ -73,7 +75,8 @@ class SalesGeocodeWorkerNominatimIntegrationTest {
       when(mapper.toModel(any(AddressEntity.class))).thenReturn(modelAddress);
 
       // Create worker with real client but mocked repo/mapper
-      GeocodeWorker worker = new GeocodeWorker(repository, realNominatimClient, mapper);
+      // --- FIX: Pass the new mock to the constructor ---
+      GeocodeWorker worker = new GeocodeWorker(repository, realNominatimClient, mapper, addressEventService);
 
       // Reflectively invoke private processId(UUID) to avoid async/scheduling
       // complexity

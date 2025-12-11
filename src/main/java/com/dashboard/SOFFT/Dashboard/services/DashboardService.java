@@ -152,7 +152,7 @@ public class DashboardService {
 
         // Top country by offers
         String topCountryOffersCode = salesOfferRepository.findTopCountryWithMostOffers(
-            startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms
+            
         );
         String topCountryByOffers = (topCountryOffersCode == null) 
             ? "No data yet" 

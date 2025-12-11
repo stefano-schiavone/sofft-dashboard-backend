@@ -8,9 +8,8 @@ import lombok.RequiredArgsConstructor;
 import com.dashboard.SOFFT.Dashboard.dto.*;
 import com.dashboard.SOFFT.Dashboard.services.interfaces.IOffersService;
 
-
-@RestController
-@RequestMapping("/api/offers")
+// @RestController
+// @RequestMapping("/api/offers")
 @RequiredArgsConstructor
 public class OffersController {
 
@@ -32,7 +31,7 @@ public class OffersController {
         return ResponseEntity.ok(service.getKpis());
     }
 
-    //returns tot revenue per sales representative
+    //returns total revenue per sales representative
     @GetMapping("/charts/revenue-by-salesrep")
     @PreAuthorize("hasRole('USER')")
     public ResponseEntity<List<SalesRepRevenueDto>> revenueBySalesRep() {

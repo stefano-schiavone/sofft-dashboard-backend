@@ -14,21 +14,57 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UUID> {
 
-   // total offers for each salesman
+   // Status Breakdown
+   @Query("SELECT o.status, COUNT(o) FROM SalesOfferEntity o GROUP BY o.status")
+   List<Object[]> getOfferStatusCounts();
+
+   // Conversion Funnel
+   @Query("SELECT COUNT(DISTINCT o.salesOffer.uuid) FROM SalesOfferOrderEntity o")
+   long countOffersWithOrders();
+
+   // Lead Time Distribution
+   @Query(value = """
+       SELECT DATEDIFF(DAY, created_at, updated_at) 
+       FROM sales_offer 
+       WHERE status = 3
+       """, nativeQuery = true)
+   List<Integer> getAcceptedOfferLeadTimes();
+
+   // Total Offers Created (All time)
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o")
+   long countTotalOffers();
+
+   // Total Active Offers (Draft + Sent)
+   // Assuming 1=Draft, 2=Sent
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.status IN (1, 2)")
+   long countActiveOffers();
+
+   // Total Completed Offers (Accepted + Expired)
+   // Assuming 3=Accepted, 4=Expired
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.status IN (3, 4)")
+   long countCompletedOffers();
+
+   // Total Offer Value 
+   @Query("""
+       SELECT COALESCE(SUM(p.amount), 0)
+       FROM SalesOfferEntity o
+       JOIN o.totalPriceExcludingVat p
+       """)
+   Double sumTotalOfferValue();
+
+   // Stale Offers (Open & Older than X date)
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.status IN (1, 2) AND o.createdAt < :thresholdDate")
+   long countOpenOffersOlderThan(@Param("thresholdDate") LocalDateTime thresholdDate);
+
    @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.salesPerson.uuid = :salesmanId")
    long countBySalesman(String salesmanId);
 
-   // active offers (status = 1)
-   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.salesPerson.uuid = :salesmanId AND o.status"
-         + " = 1")
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.salesPerson.uuid = :salesmanId AND o.status = 1")
    long countActiveBySalesman(String salesmanId);
 
-   // expired offers
-   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.salesPerson.uuid = :salesmanId AND"
-         + " o.expiresAt < CURRENT_TIMESTAMP")
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.salesPerson.uuid = :salesmanId AND o.expiresAt < CURRENT_TIMESTAMP")
    long countExpiredBySalesman(String salesmanId);
 
-   // average price
    @Query("""
          SELECT AVG(p.amount)
          FROM SalesOfferEntity o
@@ -520,7 +556,6 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
 		@Param("incotermsStr") String incotermsStr
 	);
 
-   // total revenue
    @Query("""
          SELECT SUM(p.amount)
          FROM SalesOfferEntity o
@@ -531,44 +566,14 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
 
    // top country with most offers
    @Query(value = """
-       	SELECT TOP 1 a.country_code
-		FROM sales_offer so
-		LEFT JOIN customer_company cc ON cc.uuid = so.customer_company_uuid
-		LEFT JOIN address a ON a.customer_company_uuid = cc.uuid
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-            AND (:endDate IS NULL OR so.created_at <= :endDate)
-          	AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-			AND (:countryCodesStr IS NULL OR a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ',')))
-			AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
-			))
-			AND (:vehicleTypesStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
-			))
-			AND (:incotermsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN delivery d ON d.uuid = sol.delivery_uuid
-				WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
-			))
-				GROUP BY a.country_code
-				ORDER BY COUNT(DISTINCT so.uuid) DESC;
-    """, nativeQuery = true)
-   String findTopCountryWithMostOffers(
-		@Param("startDate") LocalDateTime startDate,
-		@Param("endDate") LocalDateTime endDate,
-		@Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-   );
+         SELECT TOP 1 a.country_code
+         FROM sales_offer so
+         JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
+         JOIN address a ON a.customer_company_uuid = cc.uuid
+         GROUP BY a.country_code
+         ORDER BY COUNT(so.uuid) DESC
+         """, nativeQuery = true)
+   String findTopCountryWithMostOffers();
 
    // offers per month
    @Query("""
@@ -580,17 +585,17 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          """)
    List<Object[]> offersPerMonth(String salesmanId);
 
-   // offers per country
    @Query("""
-         SELECT a.countryCode, COUNT(o)
+         SELECT c.name AS companyName, COUNT(o) AS offerCount
          FROM SalesOfferEntity o
-         JOIN o.customerCompany.addresses a
-         GROUP BY a.countryCode
-         ORDER BY COUNT(o) DESC
+         JOIN o.customerCompany c
+         JOIN c.addresses a
+         WHERE (:countryCode IS NULL OR a.countryCode = :countryCode)
+         GROUP BY c.name
+         ORDER BY offerCount DESC
          """)
-   List<Object[]> countOffersPerCountry();
+   List<Object[]> countSalesOffersPerCompanyByCountry(@Param("countryCode") String countryCode);
 
-   // offers per company per month (mapped to DTO)
    @Query("""
              SELECT new com.dashboard.SOFFT.Dashboard.dto.CompanyMonthlyOffers(
                  o.customerCompany.name,
@@ -714,7 +719,7 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          GROUP BY c.name
          ORDER BY offerCount DESC
          """)
-   List<Object[]> countSalesOffersPerCompanyByCountry(@Param("countryCode") String countryCode);
+   List<Object[]> countOffersPerCountry();
 
    // needed for time filter
    @Query(value = """
@@ -760,7 +765,7 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          """, nativeQuery = true)
    List<Object[]> findLatestOffers(@Param("limit") int limit);
 
-   // accepted tot value (last 30 days)
+   // accepted total value (last 30 days)
    @Query(value = """
          SELECT COALESCE(SUM(p.amount), 0)
          FROM sales_offer so
@@ -864,10 +869,6 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          @Param("startDate") LocalDateTime startDate,
          @Param("endDate") LocalDateTime endDate);
 
-   /**
-    * Returns the country codes for sales offers in the optional date range (used
-    * to compute counts per country).
-    */
    @Query(value = """
          SELECT a.country_code
          FROM sales_offer so
@@ -888,15 +889,6 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          """, nativeQuery = true)
    List<String> GetSalesOfferLocations();
 
-   /**
-    * JPQL method that returns SalesOfferEntity with customerCompany and addresses
-    * fetched.
-    * Filters are optional: if countryIso is null it is ignored; if
-    * startDate/endDate are null they are ignored.
-    *
-    * Note: using JPQL with LEFT JOIN FETCH makes mapping to DTOs easier and avoids
-    * native projection binding issues.
-    */
    @Query("""
          SELECT so
          FROM SalesOfferEntity so
@@ -910,4 +902,5 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          @Param("countryIso") String countryIso,
          @Param("startDate") LocalDateTime startDate,
          @Param("endDate") LocalDateTime endDate);
+
 }
