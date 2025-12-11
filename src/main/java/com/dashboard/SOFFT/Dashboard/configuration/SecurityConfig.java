@@ -7,6 +7,7 @@ import com.dashboard.SOFFT.Dashboard.services.interfaces.IUserManagmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -25,40 +26,42 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-  private final JwtAuthenticationFilter jwtAuthentificationFilter;
-  private final IUserManagmentService userManagmentService;
-  private final PasswordEncoder passwordEncoder;
+   private final JwtAuthenticationFilter jwtAuthentificationFilter;
+   private final IUserManagmentService userManagmentService;
+   private final PasswordEncoder passwordEncoder;
 
-  @Bean
-  public AuthenticationProvider authenticationProvider() {
-    DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-    authProvider.setUserDetailsService(userManagmentService.userDetailsService());
-    authProvider.setPasswordEncoder(passwordEncoder);
-    return authProvider;
-  }
+   @Bean
+   public AuthenticationProvider authenticationProvider() {
+      DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
+      authProvider.setUserDetailsService(userManagmentService.userDetailsService());
+      authProvider.setPasswordEncoder(passwordEncoder);
+      return authProvider;
+   }
 
-  @Bean
-  public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
-      throws Exception {
-    return config.getAuthenticationManager();
-  }
+   @Bean
+   public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
+         throws Exception {
+      return config.getAuthenticationManager();
+   }
 
-  @Bean
-  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-    http.csrf(csrf -> csrf.disable())
-        .sessionManagement(
-            session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(
-            authorize -> authorize
-                .requestMatchers("/api/auth/login", "/api/ai/ask", "/sales/**", "/ws/**", "/api/ai/**")
-                .permitAll()
-                .anyRequest()
-                .authenticated())
+   @Bean
+   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+      http.csrf(csrf -> csrf.disable())
+            .sessionManagement(
+                  session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(
+                  authorize -> authorize
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/ai/ask", "/sales/**", "/ws/**", "/api/ai/**",
+                              "/api/addresses/stream")
+                        .permitAll()
+                        .anyRequest()
+                        .authenticated())
 
-        .cors(withDefaults())
-        .authenticationProvider(authenticationProvider())
-        .addFilterBefore(jwtAuthentificationFilter, UsernamePasswordAuthenticationFilter.class);
+            .cors(withDefaults())
+            .authenticationProvider(authenticationProvider())
+            .addFilterBefore(jwtAuthentificationFilter, UsernamePasswordAuthenticationFilter.class);
 
-    return http.build();
-  }
+      return http.build();
+   }
 }
