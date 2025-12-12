@@ -53,32 +53,37 @@ public interface SalesOfferOrderRepository extends JpaRepository<SalesOfferOrder
     double calculateRevenueByDateRange(@Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);
 
+    // Revenue by Status
     @Query(value = """
             SELECT COALESCE(SUM(p.amount), 0)
             FROM sales_offer_orders soo
             JOIN sales_offer so ON so.uuid = soo.sales_offer_uuid
             JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-            WHERE soo.status = :status
+            WHERE so.status = :status /* <-- FIXED: Use so.status */
             AND soo.created_at BETWEEN :startDate AND :endDate
             """, nativeQuery = true)
     double calculateRevenueByStatusAndDateRange(@Param("status") Integer status,
             @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
+    // Count All Time (Pending/Shipped)
     @Query(value = """
             SELECT COUNT(*)
             FROM sales_offer_orders soo
-            WHERE soo.status = :status
+            JOIN sales_offer so ON so.uuid = soo.sales_offer_uuid /* <-- ADDED JOIN */
+            WHERE so.status = :status /* <-- FIXED: Use so.status */
             """, nativeQuery = true)
-    long countByStatus(@Param("status") Integer status);
+    long countByStatusAllTime(@Param("status") Integer status);
 
+    // Count Since Start Date (Delivered 30d)
     @Query(value = """
             SELECT COUNT(*)
             FROM sales_offer_orders soo
-            WHERE soo.status = :status
+            JOIN sales_offer so ON so.uuid = soo.sales_offer_uuid /* <-- ADDED JOIN */
+            WHERE so.status = :status /* <-- FIXED: Use so.status */
             AND soo.created_at >= :startDate
             """, nativeQuery = true)
-    long countByStatusAndStartDate(@Param("status") Integer status, @Param("startDate") LocalDateTime startDate);
-
+    long countByStatusSinceStartDate(@Param("status") Integer status, @Param("startDate") LocalDateTime startDate);
+    
     @Query(value = """
             SELECT TOP (50) o.order_id
             FROM sales_offer_orders o
