@@ -11,6 +11,8 @@ import com.dashboard.SOFFT.Dashboard.model.Address;
 import com.dashboard.SOFFT.Dashboard.repository.AddressRepository;
 import com.dashboard.SOFFT.Dashboard.repository.mapper.AddressMapper;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class GeocodeWorker {
 
@@ -53,6 +55,7 @@ public class GeocodeWorker {
    }
 
    @Async("geocodeExecutor") // run in parallel
+   @Transactional
    public void processIdAsync(UUID uuid) {
       System.out.println("GeocodeWorker.processIdAsync: submitting async job for " + uuid);
       // Address a =

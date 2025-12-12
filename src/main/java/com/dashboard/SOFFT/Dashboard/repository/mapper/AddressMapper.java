@@ -11,6 +11,7 @@ import org.mapstruct.Mapping;
 public interface AddressMapper {
 
    @Mapping(source = "uuid", target = "uuid")
+   @Mapping(target = "customerCompany", ignore = true)
    Address toModel(AddressEntity entity);
 
    AddressEntity toEntity(Address model);
