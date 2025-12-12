@@ -37,7 +37,7 @@ protobuf {
     }
   }
   generateProtoTasks {
-    all().each { task ->  
+    all().each { task ->
       task.builtins {
         java {}  // ADD THIS - generates regular Java classes
       }
@@ -56,9 +56,9 @@ sourceSets {
         }
         java {
             srcDirs = [
-                'src/main/java',                     
-                "${buildDir}/generated/source/proto/main/java", 
-                "${buildDir}/generated/source/proto/main/grpc"  
+                'src/main/java',
+                "${buildDir}/generated/source/proto/main/java",
+                "${buildDir}/generated/source/proto/main/grpc"
             ]
         }
     }
@@ -68,7 +68,7 @@ dependencies {
 
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
-    
+
     annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
 
     // Starter dependencies
@@ -109,11 +109,11 @@ dependencies {
 
     // Datafaker for generating fake data
     implementation 'net.datafaker:datafaker:1.9.0'
-    
+
     // Dev tools
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
-    // gRPC 
+    // gRPC
     implementation 'net.devh:grpc-client-spring-boot-starter:2.15.0.RELEASE'
     implementation 'io.grpc:grpc-netty-shaded:1.49.2'
     implementation 'io.grpc:grpc-protobuf:1.49.2'
