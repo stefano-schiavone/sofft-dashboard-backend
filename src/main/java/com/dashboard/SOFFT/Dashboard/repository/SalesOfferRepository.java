@@ -13,19 +13,19 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UUID> {
-  @Query("SELECT s FROM SalesOfferEntity s WHERE s.expiresAt < CURRENT_DATE AND s.status = 1")
-  List<SalesOfferEntity> findExpiredSalesOffers();
+   @Query("SELECT s FROM SalesOfferEntity s WHERE s.expiresAt < CURRENT_DATE AND s.status = 1")
+   List<SalesOfferEntity> findExpiredSalesOffers();
 
-  @Query("SELECT s FROM SalesOfferEntity s WHERE s.status = 1 AND s.createdAt < :sevenDaysAgo")
-  List<SalesOfferEntity> findPendingSalesOffers(LocalDateTime sevenDaysAgo);
+   @Query("SELECT s FROM SalesOfferEntity s WHERE s.status = 1 AND s.createdAt < :sevenDaysAgo")
+   List<SalesOfferEntity> findPendingSalesOffers(LocalDateTime sevenDaysAgo);
 
-  // expired active offers
-  @Query("SELECT s FROM SalesOfferEntity s WHERE s.expiresAt < CURRENT_TIMESTAMP AND s.status = 2")
-  List<SalesOfferEntity> findExpiredActiveOffers();
+   // expired active offers
+   @Query("SELECT s FROM SalesOfferEntity s WHERE s.expiresAt < CURRENT_TIMESTAMP AND s.status = 2")
+   List<SalesOfferEntity> findExpiredActiveOffers();
 
-  // missing prices
-  @Query("SELECT s FROM SalesOfferEntity s LEFT JOIN s.totalPriceExcludingVat p WHERE s.totalPriceExcludingVat IS NOT NULL AND p IS NULL")
-  List<SalesOfferEntity> findMissingPrices();
+   // missing prices
+   @Query("SELECT s FROM SalesOfferEntity s LEFT JOIN s.totalPriceExcludingVat p WHERE s.totalPriceExcludingVat IS NOT NULL AND p IS NULL")
+   List<SalesOfferEntity> findMissingPrices();
 
    // Status Breakdown
    @Query("SELECT o.status, COUNT(o) FROM SalesOfferEntity o GROUP BY o.status")
@@ -37,10 +37,10 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
 
    // Lead Time Distribution
    @Query(value = """
-       SELECT DATEDIFF(DAY, created_at, updated_at) 
-       FROM sales_offer 
-       WHERE status = 3
-       """, nativeQuery = true)
+         SELECT DATEDIFF(DAY, created_at, updated_at)
+         FROM sales_offer
+         WHERE status = 3
+         """, nativeQuery = true)
    List<Integer> getAcceptedOfferLeadTimes();
 
    // Total Offers Created (All time)
@@ -57,12 +57,12 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
    @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.status IN (3, 4)")
    long countCompletedOffers();
 
-   // Total Offer Value 
+   // Total Offer Value
    @Query("""
-       SELECT COALESCE(SUM(p.amount), 0)
-       FROM SalesOfferEntity o
-       JOIN o.totalPriceExcludingVat p
-       """)
+         SELECT COALESCE(SUM(p.amount), 0)
+         FROM SalesOfferEntity o
+         JOIN o.totalPriceExcludingVat p
+         """)
    Double sumTotalOfferValue();
 
    // Stale Offers (Open & Older than X date)
@@ -86,498 +86,485 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          """)
    Double averageOfferPrice(String salesmanId);
 
-    // Average Offer Value (C)
-    @Query(value = """
-		SELECT AVG(p.amount) AS average_offer_value_c
-		FROM sales_offer so
-		JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-			AND (:endDate IS NULL OR so.created_at <= :endDate)
-			AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-			AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
-				SELECT cc.uuid
-				FROM customer_company cc
-				JOIN address a ON a.customer_company_uuid = cc.uuid
-				WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
-			))
-			AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
-			))
-			AND (:vehicleTypesStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
-			))
-			AND (:incotermsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN delivery d ON d.uuid = sol.delivery_uuid
-				WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
-			))
-	""", nativeQuery = true)
-	Double averageOfferValue(
-        @Param("startDate") LocalDateTime startDate,
-        @Param("endDate") LocalDateTime endDate,
-        @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-	);
+   // Average Offer Value (C)
+   @Query(value = """
+         	SELECT AVG(p.amount) AS average_offer_value_c
+         	FROM sales_offer so
+         	JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+         	WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+         		AND (:endDate IS NULL OR so.created_at <= :endDate)
+         		AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
+         		AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+         			SELECT cc.uuid
+         			FROM customer_company cc
+         			JOIN address a ON a.customer_company_uuid = cc.uuid
+         			WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
+         		))
+         		AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
+         		))
+         		AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
+         		))
+         		AND (:incotermsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN delivery d ON d.uuid = sol.delivery_uuid
+         			WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
+         		))
+         """, nativeQuery = true)
+   Double averageOfferValue(
+         @Param("startDate") LocalDateTime startDate,
+         @Param("endDate") LocalDateTime endDate,
+         @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
+         @Param("countryCodesStr") String countryCodesStr,
+         @Param("vehicleBrandsStr") String vehicleBrandsStr,
+         @Param("vehicleTypesStr") String vehicleTypesStr,
+         @Param("incotermsStr") String incotermsStr);
 
-    // Offers Created
-    @Query(value = """
-		SELECT COUNT(DISTINCT so.uuid)
-		FROM sales_offer so
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-			AND (:endDate IS NULL OR so.created_at <= :endDate)
-			AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-			AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
-				SELECT cc.uuid
-				FROM customer_company cc
-				JOIN address a ON a.customer_company_uuid = cc.uuid
-				WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
-			))
-			AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
-			))
-			AND (:vehicleTypesStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
-			))
-			AND (:incotermsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN delivery d ON d.uuid = sol.delivery_uuid
-				WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
-			))
-	""", nativeQuery = true)
-	Long offersCreated(
-		@Param("startDate") LocalDateTime startDate,
-		@Param("endDate") LocalDateTime endDate,
-		@Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-	);
+   // Offers Created
+   @Query(value = """
+         	SELECT COUNT(DISTINCT so.uuid)
+         	FROM sales_offer so
+         	WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+         		AND (:endDate IS NULL OR so.created_at <= :endDate)
+         		AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
+         		AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+         			SELECT cc.uuid
+         			FROM customer_company cc
+         			JOIN address a ON a.customer_company_uuid = cc.uuid
+         			WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
+         		))
+         		AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
+         		))
+         		AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
+         		))
+         		AND (:incotermsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN delivery d ON d.uuid = sol.delivery_uuid
+         			WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
+         		))
+         """, nativeQuery = true)
+   Long offersCreated(
+         @Param("startDate") LocalDateTime startDate,
+         @Param("endDate") LocalDateTime endDate,
+         @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
+         @Param("countryCodesStr") String countryCodesStr,
+         @Param("vehicleBrandsStr") String vehicleBrandsStr,
+         @Param("vehicleTypesStr") String vehicleTypesStr,
+         @Param("incotermsStr") String incotermsStr);
 
-	// Top Vehicle Category (by value)
-	@Query(value = """
-		SELECT TOP 1
-			p.type
-		FROM sales_offer so
-		JOIN sales_offer_line sol ON sol.sales_offer_uuid = so.uuid
-		JOIN product p ON p.uuid = sol.product_uuid
-		JOIN price pr ON pr.uuid = sol.product_price_uuid
-		JOIN delivery d ON d.uuid = sol.delivery_uuid
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-			AND (:endDate IS NULL OR so.created_at <= :endDate)
-			AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-			AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
-				SELECT cc.uuid
-				FROM customer_company cc
-				JOIN address a ON a.customer_company_uuid = cc.uuid
-				WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
-			))
-			AND (:vehicleTypesStr IS NULL OR p.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ',')))
-			AND (:incotermsStr IS NULL OR d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ',')))
-		ORDER BY pr.amount DESC
-	""", nativeQuery = true)
-	String topVehicleCategoryByValue(
-		@Param("startDate") LocalDateTime startDate,
-		@Param("endDate") LocalDateTime endDate,
-		@Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-	);
+   // Top Vehicle Category (by value)
+   @Query(value = """
+         	SELECT TOP 1
+         		p.type
+         	FROM sales_offer so
+         	JOIN sales_offer_line sol ON sol.sales_offer_uuid = so.uuid
+         	JOIN product p ON p.uuid = sol.product_uuid
+         	JOIN price pr ON pr.uuid = sol.product_price_uuid
+         	JOIN delivery d ON d.uuid = sol.delivery_uuid
+         	WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+         		AND (:endDate IS NULL OR so.created_at <= :endDate)
+         		AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
+         		AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+         			SELECT cc.uuid
+         			FROM customer_company cc
+         			JOIN address a ON a.customer_company_uuid = cc.uuid
+         			WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
+         		))
+         		AND (:vehicleTypesStr IS NULL OR p.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ',')))
+         		AND (:incotermsStr IS NULL OR d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ',')))
+         	ORDER BY pr.amount DESC
+         """, nativeQuery = true)
+   String topVehicleCategoryByValue(
+         @Param("startDate") LocalDateTime startDate,
+         @Param("endDate") LocalDateTime endDate,
+         @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
+         @Param("countryCodesStr") String countryCodesStr,
+         @Param("vehicleBrandsStr") String vehicleBrandsStr,
+         @Param("vehicleTypesStr") String vehicleTypesStr,
+         @Param("incotermsStr") String incotermsStr);
 
-	// Offers over time
-	// Group by Day (<= 30 days)
-	@Query(value = """
-		SELECT CAST(so.created_at AS DATE) AS period,
-           	COUNT(DISTINCT so.uuid) AS offers_count
-		FROM sales_offer so
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-		AND (:endDate IS NULL OR so.created_at <= :endDate)
-		AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-		AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
-				SELECT cc.uuid
-				FROM customer_company cc
-				JOIN address a ON a.customer_company_uuid = cc.uuid
-				WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
-		))
-		AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
-		))
-		AND (:vehicleTypesStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
-		))
-		AND (:incotermsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN delivery d ON d.uuid = sol.delivery_uuid
-				WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
-		))
-		GROUP BY CAST(so.created_at AS DATE)
-		ORDER BY period ASC
-	""", nativeQuery = true)
-	List<Object[]> getOffersOverTimeByDay(
-		@Param("startDate") LocalDateTime startDate,
-		@Param("endDate") LocalDateTime endDate,
-		@Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-	);
+   // Offers over time
+   // Group by Day (<= 30 days)
+   @Query(value = """
+         	SELECT CAST(so.created_at AS DATE) AS period,
+                   	COUNT(DISTINCT so.uuid) AS offers_count
+         	FROM sales_offer so
+         	WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+         	AND (:endDate IS NULL OR so.created_at <= :endDate)
+         	AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
+         	AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+         			SELECT cc.uuid
+         			FROM customer_company cc
+         			JOIN address a ON a.customer_company_uuid = cc.uuid
+         			WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
+         	))
+         	AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
+         	))
+         	AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
+         	))
+         	AND (:incotermsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN delivery d ON d.uuid = sol.delivery_uuid
+         			WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
+         	))
+         	GROUP BY CAST(so.created_at AS DATE)
+         	ORDER BY period ASC
+         """, nativeQuery = true)
+   List<Object[]> getOffersOverTimeByDay(
+         @Param("startDate") LocalDateTime startDate,
+         @Param("endDate") LocalDateTime endDate,
+         @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
+         @Param("countryCodesStr") String countryCodesStr,
+         @Param("vehicleBrandsStr") String vehicleBrandsStr,
+         @Param("vehicleTypesStr") String vehicleTypesStr,
+         @Param("incotermsStr") String incotermsStr);
 
-	// Group by Month (>31 days & <= 365 days)
-	@Query(value = """
-		SELECT CONCAT(YEAR(so.created_at), '-', RIGHT('0' + CAST(MONTH(so.created_at) AS VARCHAR), 2)) AS period,
-			COUNT(DISTINCT so.uuid) AS offers_count
-		FROM sales_offer so
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-		AND (:endDate IS NULL OR so.created_at <= :endDate)
-		AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-		AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
-				SELECT cc.uuid
-				FROM customer_company cc
-				JOIN address a ON a.customer_company_uuid = cc.uuid
-				WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
-		))
-		AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
-		))
-		AND (:vehicleTypesStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
-		))
-		AND (:incotermsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN delivery d ON d.uuid = sol.delivery_uuid
-				WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
-		))
-		GROUP BY YEAR(so.created_at), MONTH(so.created_at)
-		ORDER BY YEAR(so.created_at), MONTH(so.created_at)
-	""", nativeQuery = true)
-	List<Object[]> getOffersOverTimeByMonth(
-		@Param("startDate") LocalDateTime startDate,
-		@Param("endDate") LocalDateTime endDate,
-		@Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-	);
-  @Query(
-      value =
-          """
-          SELECT AVG(d.transport_days) AS avg_lead_time
-          FROM sales_offer_line sol
-          JOIN delivery d ON sol.delivery_uuid = d.uuid
-          WHERE d.transport_days IS NOT NULL
-          """,
-      nativeQuery = true)
-  Double getAverageLeadTime();
+   // Group by Month (>31 days & <= 365 days)
+   @Query(value = """
+         	SELECT CONCAT(YEAR(so.created_at), '-', RIGHT('0' + CAST(MONTH(so.created_at) AS VARCHAR), 2)) AS period,
+         		COUNT(DISTINCT so.uuid) AS offers_count
+         	FROM sales_offer so
+         	WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+         	AND (:endDate IS NULL OR so.created_at <= :endDate)
+         	AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
+         	AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+         			SELECT cc.uuid
+         			FROM customer_company cc
+         			JOIN address a ON a.customer_company_uuid = cc.uuid
+         			WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
+         	))
+         	AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
+         	))
+         	AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
+         	))
+         	AND (:incotermsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN delivery d ON d.uuid = sol.delivery_uuid
+         			WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
+         	))
+         	GROUP BY YEAR(so.created_at), MONTH(so.created_at)
+         	ORDER BY YEAR(so.created_at), MONTH(so.created_at)
+         """, nativeQuery = true)
+   List<Object[]> getOffersOverTimeByMonth(
+         @Param("startDate") LocalDateTime startDate,
+         @Param("endDate") LocalDateTime endDate,
+         @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
+         @Param("countryCodesStr") String countryCodesStr,
+         @Param("vehicleBrandsStr") String vehicleBrandsStr,
+         @Param("vehicleTypesStr") String vehicleTypesStr,
+         @Param("incotermsStr") String incotermsStr);
 
-	// Group by Year (> 365 days)
-	@Query(value = """
-		SELECT CAST(YEAR(so.created_at) AS VARCHAR) AS period,
-           	COUNT(DISTINCT so.uuid) AS offers_count
-		FROM sales_offer so
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-		AND (:endDate IS NULL OR so.created_at <= :endDate)
-		AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-		AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
-				SELECT cc.uuid
-				FROM customer_company cc
-				JOIN address a ON a.customer_company_uuid = cc.uuid
-				WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
-		))
-		AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
-		))
-		AND (:vehicleTypesStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
-		))
-		AND (:incotermsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN delivery d ON d.uuid = sol.delivery_uuid
-				WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
-		))
-		GROUP BY YEAR(so.created_at)
-		ORDER BY YEAR(so.created_at)
-	""", nativeQuery = true)
-	List<Object[]> getOffersOverTimeByYear(
-		@Param("startDate") LocalDateTime startDate,
-		@Param("endDate") LocalDateTime endDate,
-		@Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-	);
+   @Query(value = """
+         SELECT AVG(d.transport_days) AS avg_lead_time
+         FROM sales_offer_line sol
+         JOIN delivery d ON sol.delivery_uuid = d.uuid
+         WHERE d.transport_days IS NOT NULL
+         """, nativeQuery = true)
+   Double getAverageLeadTime();
 
-	// Offers per Salesman
-	@Query(value = """
-		SELECT sp.name AS salesPersonName,
-           	COUNT(DISTINCT so.uuid) AS offersCount
-		FROM sales_offer so
-		JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-		AND (:endDate IS NULL OR so.created_at <= :endDate)
-		AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-		AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
-				SELECT cc.uuid
-				FROM customer_company cc
-				JOIN address a ON a.customer_company_uuid = cc.uuid
-				WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
-		))
-		AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
-		))
-		AND (:vehicleTypesStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
-		))
-		AND (:incotermsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN delivery d ON d.uuid = sol.delivery_uuid
-				WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
-		))
-		GROUP BY sp.name
-		ORDER BY offersCount DESC
-	""", nativeQuery = true)
-	List<Object[]> getOffersPerSalesman(
-		@Param("startDate") LocalDateTime startDate,
-		@Param("endDate") LocalDateTime endDate,
-		@Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-	);
+   // Group by Year (> 365 days)
+   @Query(value = """
+         	SELECT CAST(YEAR(so.created_at) AS VARCHAR) AS period,
+                   	COUNT(DISTINCT so.uuid) AS offers_count
+         	FROM sales_offer so
+         	WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+         	AND (:endDate IS NULL OR so.created_at <= :endDate)
+         	AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
+         	AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+         			SELECT cc.uuid
+         			FROM customer_company cc
+         			JOIN address a ON a.customer_company_uuid = cc.uuid
+         			WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
+         	))
+         	AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
+         	))
+         	AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
+         	))
+         	AND (:incotermsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN delivery d ON d.uuid = sol.delivery_uuid
+         			WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
+         	))
+         	GROUP BY YEAR(so.created_at)
+         	ORDER BY YEAR(so.created_at)
+         """, nativeQuery = true)
+   List<Object[]> getOffersOverTimeByYear(
+         @Param("startDate") LocalDateTime startDate,
+         @Param("endDate") LocalDateTime endDate,
+         @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
+         @Param("countryCodesStr") String countryCodesStr,
+         @Param("vehicleBrandsStr") String vehicleBrandsStr,
+         @Param("vehicleTypesStr") String vehicleTypesStr,
+         @Param("incotermsStr") String incotermsStr);
 
-	// Offers per Country 
-	@Query(value = """
-		SELECT a.country_code AS country,
-           	COUNT(DISTINCT so.uuid) AS offers_count
-		FROM sales_offer so
-		LEFT JOIN customer_company cc ON cc.uuid = so.customer_company_uuid
-		LEFT JOIN address a ON a.customer_company_uuid = cc.uuid
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-		AND (:endDate IS NULL OR so.created_at <= :endDate)
-		AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-		AND (:countryCodesStr IS NULL OR a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ',')))
-		AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
-		))
-		AND (:vehicleTypesStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
-		))
-		AND (:incotermsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN delivery d ON d.uuid = sol.delivery_uuid
-				WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
-		))
-		GROUP BY a.country_code
-		ORDER BY offers_count DESC
-	""", nativeQuery = true)
-	List<Object[]> getOffersPerCountry(
-		@Param("startDate") LocalDateTime startDate,
-		@Param("endDate") LocalDateTime endDate,
-		@Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-	);
+   // Offers per Salesman
+   @Query(value = """
+         	SELECT sp.name AS salesPersonName,
+                   	COUNT(DISTINCT so.uuid) AS offersCount
+         	FROM sales_offer so
+         	JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+         	WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+         	AND (:endDate IS NULL OR so.created_at <= :endDate)
+         	AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
+         	AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+         			SELECT cc.uuid
+         			FROM customer_company cc
+         			JOIN address a ON a.customer_company_uuid = cc.uuid
+         			WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
+         	))
+         	AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
+         	))
+         	AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
+         	))
+         	AND (:incotermsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN delivery d ON d.uuid = sol.delivery_uuid
+         			WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
+         	))
+         	GROUP BY sp.name
+         	ORDER BY offersCount DESC
+         """, nativeQuery = true)
+   List<Object[]> getOffersPerSalesman(
+         @Param("startDate") LocalDateTime startDate,
+         @Param("endDate") LocalDateTime endDate,
+         @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
+         @Param("countryCodesStr") String countryCodesStr,
+         @Param("vehicleBrandsStr") String vehicleBrandsStr,
+         @Param("vehicleTypesStr") String vehicleTypesStr,
+         @Param("incotermsStr") String incotermsStr);
 
-	// Offer value over time
-	// Group by Day (<= 30 days)
-	@Query(value = """
-		SELECT 
-			CAST(so.created_at AS DATE) AS period,
-			SUM(p.amount) AS total_offer_value
-		FROM sales_offer so
-		JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-		AND (:endDate IS NULL OR so.created_at <= :endDate)
-		AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-		AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
-				SELECT cc.uuid
-				FROM customer_company cc
-				JOIN address a ON a.customer_company_uuid = cc.uuid
-				WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
-		))
-		AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
-		))
-		AND (:vehicleTypesStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
-		))
-		AND (:incotermsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN delivery d ON d.uuid = sol.delivery_uuid
-				WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
-		))
-		GROUP BY CAST(so.created_at AS DATE)
-		ORDER BY CAST(so.created_at AS DATE)
-	""", nativeQuery = true)
-	List<Object[]> getOffersValueOverTimeByDay(
-		@Param("startDate") LocalDateTime startDate,
-		@Param("endDate") LocalDateTime endDate,
-		@Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-	);
+   // Offers per Country
+   @Query(value = """
+         	SELECT a.country_code AS country,
+                   	COUNT(DISTINCT so.uuid) AS offers_count
+         	FROM sales_offer so
+         	LEFT JOIN customer_company cc ON cc.uuid = so.customer_company_uuid
+         	LEFT JOIN address a ON a.customer_company_uuid = cc.uuid
+         	WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+         	AND (:endDate IS NULL OR so.created_at <= :endDate)
+         	AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
+         	AND (:countryCodesStr IS NULL OR a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ',')))
+         	AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
+         	))
+         	AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
+         	))
+         	AND (:incotermsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN delivery d ON d.uuid = sol.delivery_uuid
+         			WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
+         	))
+         	GROUP BY a.country_code
+         	ORDER BY offers_count DESC
+         """, nativeQuery = true)
+   List<Object[]> getOffersPerCountry(
+         @Param("startDate") LocalDateTime startDate,
+         @Param("endDate") LocalDateTime endDate,
+         @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
+         @Param("countryCodesStr") String countryCodesStr,
+         @Param("vehicleBrandsStr") String vehicleBrandsStr,
+         @Param("vehicleTypesStr") String vehicleTypesStr,
+         @Param("incotermsStr") String incotermsStr);
 
-	// Group by Month (>31 days & <= 365 days)
-	@Query(value = """
-		SELECT 
-			CONCAT(YEAR(so.created_at), '-', RIGHT('0' + CAST(MONTH(so.created_at) AS VARCHAR), 2)) AS period,
-			SUM(p.amount) AS total_offer_value
-		FROM sales_offer so
-		JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-		AND (:endDate IS NULL OR so.created_at <= :endDate)
-		AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-		AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
-				SELECT cc.uuid
-				FROM customer_company cc
-				JOIN address a ON a.customer_company_uuid = cc.uuid
-				WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
-		))
-		AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
-		))
-		AND (:vehicleTypesStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
-		))
-		AND (:incotermsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN delivery d ON d.uuid = sol.delivery_uuid
-				WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
-		))
-		GROUP BY YEAR(so.created_at), MONTH(so.created_at)
-		ORDER BY YEAR(so.created_at), MONTH(so.created_at)
-	""", nativeQuery = true)
-	List<Object[]> getOffersValueOverTimeByMonth(
-		@Param("startDate") LocalDateTime startDate,
-		@Param("endDate") LocalDateTime endDate,
-		@Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-	);
+   // Offer value over time
+   // Group by Day (<= 30 days)
+   @Query(value = """
+         	SELECT
+         		CAST(so.created_at AS DATE) AS period,
+         		SUM(p.amount) AS total_offer_value
+         	FROM sales_offer so
+         	JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+         	WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+         	AND (:endDate IS NULL OR so.created_at <= :endDate)
+         	AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
+         	AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+         			SELECT cc.uuid
+         			FROM customer_company cc
+         			JOIN address a ON a.customer_company_uuid = cc.uuid
+         			WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
+         	))
+         	AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
+         	))
+         	AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
+         	))
+         	AND (:incotermsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN delivery d ON d.uuid = sol.delivery_uuid
+         			WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
+         	))
+         	GROUP BY CAST(so.created_at AS DATE)
+         	ORDER BY CAST(so.created_at AS DATE)
+         """, nativeQuery = true)
+   List<Object[]> getOffersValueOverTimeByDay(
+         @Param("startDate") LocalDateTime startDate,
+         @Param("endDate") LocalDateTime endDate,
+         @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
+         @Param("countryCodesStr") String countryCodesStr,
+         @Param("vehicleBrandsStr") String vehicleBrandsStr,
+         @Param("vehicleTypesStr") String vehicleTypesStr,
+         @Param("incotermsStr") String incotermsStr);
 
-	// Group by Year (> 365 days)
-	@Query(value = """
-		SELECT 
-			CAST(YEAR(so.created_at) AS VARCHAR) AS period,
-			SUM(p.amount) AS total_offer_value
-		FROM sales_offer so
-		JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-		WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-		AND (:endDate IS NULL OR so.created_at <= :endDate)
-		AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
-		AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
-				SELECT cc.uuid
-				FROM customer_company cc
-				JOIN address a ON a.customer_company_uuid = cc.uuid
-				WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
-		))
-		AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
-		))
-		AND (:vehicleTypesStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN product pr ON pr.uuid = sol.product_uuid
-				WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
-		))
-		AND (:incotermsStr IS NULL OR so.uuid IN (
-				SELECT sol.sales_offer_uuid
-				FROM sales_offer_line sol
-				JOIN delivery d ON d.uuid = sol.delivery_uuid
-				WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
-		))
-		GROUP BY YEAR(so.created_at)
-		ORDER BY YEAR(so.created_at)
-	""", nativeQuery = true)
-	List<Object[]> getOffersValueOverTimeByYear(
-		@Param("startDate") LocalDateTime startDate,
-		@Param("endDate") LocalDateTime endDate,
-		@Param("salesPersonUuidsStr") String salesPersonUuidsStr,
-		@Param("countryCodesStr") String countryCodesStr,
-		@Param("vehicleBrandsStr") String vehicleBrandsStr,
-		@Param("vehicleTypesStr") String vehicleTypesStr,
-		@Param("incotermsStr") String incotermsStr
-	);
+   // Group by Month (>31 days & <= 365 days)
+   @Query(value = """
+         	SELECT
+         		CONCAT(YEAR(so.created_at), '-', RIGHT('0' + CAST(MONTH(so.created_at) AS VARCHAR), 2)) AS period,
+         		SUM(p.amount) AS total_offer_value
+         	FROM sales_offer so
+         	JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+         	WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+         	AND (:endDate IS NULL OR so.created_at <= :endDate)
+         	AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
+         	AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+         			SELECT cc.uuid
+         			FROM customer_company cc
+         			JOIN address a ON a.customer_company_uuid = cc.uuid
+         			WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
+         	))
+         	AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
+         	))
+         	AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
+         	))
+         	AND (:incotermsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN delivery d ON d.uuid = sol.delivery_uuid
+         			WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
+         	))
+         	GROUP BY YEAR(so.created_at), MONTH(so.created_at)
+         	ORDER BY YEAR(so.created_at), MONTH(so.created_at)
+         """, nativeQuery = true)
+   List<Object[]> getOffersValueOverTimeByMonth(
+         @Param("startDate") LocalDateTime startDate,
+         @Param("endDate") LocalDateTime endDate,
+         @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
+         @Param("countryCodesStr") String countryCodesStr,
+         @Param("vehicleBrandsStr") String vehicleBrandsStr,
+         @Param("vehicleTypesStr") String vehicleTypesStr,
+         @Param("incotermsStr") String incotermsStr);
+
+   // Group by Year (> 365 days)
+   @Query(value = """
+         	SELECT
+         		CAST(YEAR(so.created_at) AS VARCHAR) AS period,
+         		SUM(p.amount) AS total_offer_value
+         	FROM sales_offer so
+         	JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
+         	WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+         	AND (:endDate IS NULL OR so.created_at <= :endDate)
+         	AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (SELECT value FROM STRING_SPLIT(:salesPersonUuidsStr, ',')))
+         	AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+         			SELECT cc.uuid
+         			FROM customer_company cc
+         			JOIN address a ON a.customer_company_uuid = cc.uuid
+         			WHERE a.country_code IN (SELECT value FROM STRING_SPLIT(:countryCodesStr, ','))
+         	))
+         	AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.brand IN (SELECT value FROM STRING_SPLIT(:vehicleBrandsStr, ','))
+         	))
+         	AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN product pr ON pr.uuid = sol.product_uuid
+         			WHERE pr.product_type IN (SELECT value FROM STRING_SPLIT(:vehicleTypesStr, ','))
+         	))
+         	AND (:incotermsStr IS NULL OR so.uuid IN (
+         			SELECT sol.sales_offer_uuid
+         			FROM sales_offer_line sol
+         			JOIN delivery d ON d.uuid = sol.delivery_uuid
+         			WHERE d.incoterm IN (SELECT value FROM STRING_SPLIT(:incotermsStr, ','))
+         	))
+         	GROUP BY YEAR(so.created_at)
+         	ORDER BY YEAR(so.created_at)
+         """, nativeQuery = true)
+   List<Object[]> getOffersValueOverTimeByYear(
+         @Param("startDate") LocalDateTime startDate,
+         @Param("endDate") LocalDateTime endDate,
+         @Param("salesPersonUuidsStr") String salesPersonUuidsStr,
+         @Param("countryCodesStr") String countryCodesStr,
+         @Param("vehicleBrandsStr") String vehicleBrandsStr,
+         @Param("vehicleTypesStr") String vehicleTypesStr,
+         @Param("incotermsStr") String incotermsStr);
 
    @Query("""
          SELECT SUM(p.amount)
@@ -723,14 +710,14 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          """, nativeQuery = true)
    List<Object[]> getTotalOffersAndValue();
 
-//    @Query(value = """
-//          SELECT AVG(d.transport_days) AS avg_lead_time
-//          FROM sales_offer_line sol
-//          JOIN sales_offer so ON sol.uuid = so.sales_offer_lines_uuid
-//          JOIN delivery d ON sol.delivery_uuid = d.uuid
-//          WHERE d.transport_days IS NOT NULL
-//          """, nativeQuery = true)
-//    Double getAverageLeadTime();
+   // @Query(value = """
+   // SELECT AVG(d.transport_days) AS avg_lead_time
+   // FROM sales_offer_line sol
+   // JOIN sales_offer so ON sol.uuid = so.sales_offer_lines_uuid
+   // JOIN delivery d ON sol.delivery_uuid = d.uuid
+   // WHERE d.transport_days IS NOT NULL
+   // """, nativeQuery = true)
+   // Double getAverageLeadTime();
 
    // Offers per company by country
    @Query("""
