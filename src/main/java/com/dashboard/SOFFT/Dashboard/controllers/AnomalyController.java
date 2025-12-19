@@ -5,7 +5,6 @@ import com.dashboard.SOFFT.Dashboard.dto.ExpiredOfferDTO;
 import com.dashboard.SOFFT.Dashboard.dto.MissingPriceDTO;
 import com.dashboard.SOFFT.Dashboard.dto.ProductSalesOfferLineDTO;
 import com.dashboard.SOFFT.Dashboard.repository.entity.CrossSellProductEntity;
-import com.dashboard.SOFFT.Dashboard.repository.entity.CustomerCompanyEntity;
 import com.dashboard.SOFFT.Dashboard.repository.entity.DeliveryEntity;
 import com.dashboard.SOFFT.Dashboard.repository.entity.DiscountEntity;
 import com.dashboard.SOFFT.Dashboard.repository.entity.PortEntity;
