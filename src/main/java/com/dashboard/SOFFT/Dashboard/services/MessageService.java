@@ -23,7 +23,7 @@ public class MessageService implements IMessageService {
     private final IAiService aiService;
 
     @Override
-    public Message response(MessageDTO messageDto, UserDetails userDetails) 
+    public Message response(MessageDTO messageDto, UserDetails userDetails, String prompt) 
     {
         if (messageDto.getContent() == null) 
         {
@@ -35,7 +35,7 @@ public class MessageService implements IMessageService {
 
         storeMessage(message);
         String userText = message.getContent().trim().toLowerCase();
-        String aiContent = aiService.askAi(userText);
+        String aiContent = aiService.askAi(userText, prompt);
 
         //store message in the DB
         MessageEntity aiEntity = storeMessage(

@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.IsoFields;
 import java.util.*;
@@ -22,9 +21,6 @@ public class DashboardService {
 
     @Autowired
     private SalesOfferRepository salesOfferRepository;
-
-    @Autowired
-    private SalesOfferOrderRepository salesOfferOrderRepository;
 
     @Autowired
     private SalesPersonRepository salesPersonRepository;
