@@ -98,7 +98,10 @@ dependencies {
     // Database driver
     runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc'
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> e1f9d764fe909e65696ae9ec1bfea1363ff5ea78
     // Lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
@@ -106,7 +109,10 @@ dependencies {
     // Model-Entity Mapping
     implementation 'org.mapstruct:mapstruct:1.6.2'
     annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
+<<<<<<< HEAD
 
+=======
+>>>>>>> e1f9d764fe909e65696ae9ec1bfea1363ff5ea78
 
     // Datafaker for generating fake data
     implementation 'net.datafaker:datafaker:1.9.0'
