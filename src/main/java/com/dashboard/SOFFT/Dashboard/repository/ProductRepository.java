@@ -58,4 +58,25 @@ public interface ProductRepository extends JpaRepository<ProductEntity, String> 
                         "GROUP BY CAST(s.created_at AS DATE) " +
                         "ORDER BY date;", nativeQuery = true)
         List<Object[]> getRevenueOverTime();
+
+        @Query(value = """
+                        SELECT
+                        p.product_type,
+                        COUNT(DISTINCT so.uuid) AS offers_count,
+                        COUNT(DISTINCT soo.order_id) AS orders_count,
+                        ROUND(
+                                CAST(COUNT(DISTINCT soo.order_id) AS FLOAT) /
+                                NULLIF(COUNT(DISTINCT so.uuid), 0) * 100,
+                                1
+                        ) AS conversion_rate_percent,
+                        AVG(pr.amount) AS avg_price
+                        FROM sales_offer so
+                        JOIN sales_offer_line sol ON so.uuid = sol.sales_offer_uuid
+                        JOIN product p ON sol.product_uuid = p.uuid
+                        LEFT JOIN sales_offer_orders soo ON so.uuid = soo.sales_offer_uuid
+                        LEFT JOIN price pr ON sol.product_price_uuid = pr.uuid
+                        GROUP BY p.product_type
+                        ORDER BY conversion_rate_percent DESC;
+                        """, nativeQuery = true)
+        List<Object[]> productTypePerformance();
 }
