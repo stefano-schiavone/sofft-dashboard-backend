@@ -66,6 +66,13 @@ trivy_scan:
       dependency_scanning: trivy-dockerfile.sarif
     expire_in: 1 week
 
+docker_test_build:
+  stage: test
+  tags: ["test-runner"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+   - docker build -f "$DOCKERFILE" .
 # -------------------------
 # TEST → DOCKER BUILD & PUSH TO ECR
 # -------------------------
