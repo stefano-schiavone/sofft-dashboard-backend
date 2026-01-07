@@ -55,7 +55,7 @@ trivy_scan:
     - if: '$CI_COMMIT_BRANCH == "main"'
   script:
     - trivy fs . --format sarif --output trivy-fs.sarif || true
-    - trivy config Dockerfile.dev --format sarif --output trivy-dockerfile.sarif || true
+    - trivy config $DOCKERFILE --format sarif --output trivy-dockerfile.sarif || true
   artifacts:
     when: always
     paths:
@@ -85,24 +85,18 @@ docker_build_backend:
   script:
     - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" |
         docker login --username AWS --password-stdin "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com"
-
     # Build backend
     - docker build -f "$DOCKERFILE" -t "$ECR_REPO:$IMAGE_TAG_BACKEND" .
-
     # Tag for ECR
     - docker tag "$ECR_REPO:$IMAGE_TAG_BACKEND" \
         "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_BACKEND"
-
     # Push to ECR
     - docker push "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_BACKEND"
-
   artifacts:
     reports:
       dotenv: build.env
   after_script:
     - echo "IMAGE_TAG_BACKEND=$IMAGE_TAG_BACKEND" >> build.env
-
-
 # -------------------------
 # TEST → DEPLOY TO LOCAL VM
 # -------------------------
@@ -117,13 +111,10 @@ deploy_test_backend:
     - if: '$CI_COMMIT_BRANCH == "testing"'
   script:
     - cd "$COMPOSE_DIRECTORY"
-
     - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" |
         docker login --username AWS --password-stdin "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com"
-
     # UPDATE ONLY THE BACKEND TAG IN THE SERVER .env
     - sed -i "s/^IMAGE_TAG_BACKEND=.*/IMAGE_TAG_BACKEND=$IMAGE_TAG_BACKEND/" .env
-
     # Deploy only backend
     - docker compose pull backend
     - docker compose up -d backend
