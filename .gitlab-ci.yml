@@ -88,8 +88,7 @@ docker_build_backend:
     # Build backend
     - docker build -f "$DOCKERFILE" -t "$ECR_REPO:$IMAGE_TAG_BACKEND" .
     # Tag for ECR
-    - docker tag "$ECR_REPO:$IMAGE_TAG_BACKEND" \
-        "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_BACKEND"
+    - docker tag "$ECR_REPO:$IMAGE_TAG_BACKEND" "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_BACKEND"
     # Push to ECR
     - docker push "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_BACKEND"
   artifacts:
