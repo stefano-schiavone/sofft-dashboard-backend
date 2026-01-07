@@ -1,0 +1,152 @@
+stages:
+  - test
+  - docker_build
+  - deploy_test
+  #- deploy_acc
+  #- deploy_prod
+
+variables:
+  AWS_REGION: "eu-central-1"
+  AWS_DEFAULT_REGION: "eu-central-1"
+
+  ECR_REPO: "bas-backend"
+  IMAGE_TAG_BACKEND: "$CI_COMMIT_SHORT_SHA"
+
+  DOCKERFILE: "Dockerfile.dev"
+  COMPOSE_DIRECTORY: "/home/nimda/Desktop"
+
+# -------------------------
+# DEV → BACKEND TESTS
+# -------------------------
+backend_tests:
+  stage: test
+  tags: ["test-runner"]
+  image: gradle:8.5-jdk21-alpine
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - chmod +x gradlew
+    - ./gradlew test --no-daemon || true
+
+spotbugs_scan:
+  stage: test
+  tags: ["test-runner"]
+  image: gradle:8.5-jdk21-alpine
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - chmod +x gradlew
+    - ./gradlew spotbugsMain --no-daemon || true
+  artifacts:
+    when: always
+    paths:
+      - build/reports/spotbugs/
+    reports:
+      codequality: build/reports/spotbugs/main.xml
+    expire_in: 1 week
+
+trivy_scan:
+  stage: test
+  tags: ["test-runner"]
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - trivy fs . --format sarif --output trivy-fs.sarif || true
+    - trivy config $DOCKERFILE --format sarif --output trivy-dockerfile.sarif || true
+  artifacts:
+    when: always
+    paths:
+      - trivy-fs.sarif
+      - trivy-dockerfile.sarif
+    reports:
+      sast: trivy-fs.sarif
+      dependency_scanning: trivy-dockerfile.sarif
+    expire_in: 1 week
+
+docker_test_build:
+  stage: test
+  tags: ["test-runner"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+   - docker build -f "$DOCKERFILE" .
+# -------------------------
+# TEST → DOCKER BUILD & PUSH TO ECR
+# -------------------------
+docker_build_backend:
+  stage: docker_build
+  tags: ["test-runner"]
+  environment: "testing-env"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "testing"'
+  script:
+    - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" |
+        docker login --username AWS --password-stdin "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com"
+    # Build backend
+    - docker build -f "$DOCKERFILE" -t "$ECR_REPO:$IMAGE_TAG_BACKEND" .
+    # Tag for ECR
+    - docker tag "$ECR_REPO:$IMAGE_TAG_BACKEND" \
+        "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_BACKEND"
+    # Push to ECR
+    - docker push "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_BACKEND"
+  artifacts:
+    reports:
+      dotenv: build.env
+  after_script:
+    - echo "IMAGE_TAG_BACKEND=$IMAGE_TAG_BACKEND" >> build.env
+# -------------------------
+# TEST → DEPLOY TO LOCAL VM
+# -------------------------
+deploy_test_backend:
+  stage: deploy_test
+  tags: ["test-runner"]
+  environment: "testing-env"
+  needs:
+    - job: docker_build_backend
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "testing"'
+  script:
+    - cd "$COMPOSE_DIRECTORY"
+    - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" |
+        docker login --username AWS --password-stdin "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com"
+    # UPDATE ONLY THE BACKEND TAG IN THE SERVER .env
+    - sed -i "s/^IMAGE_TAG_BACKEND=.*/IMAGE_TAG_BACKEND=$IMAGE_TAG_BACKEND/" .env
+    # Deploy only backend
+    - docker compose pull backend
+    - docker compose up -d backend
+
+
+# -------------------------
+# ACCEPTANCE DEPLOY (AUTO ON MERGE)
+# -------------------------
+# deploy_acc:
+#   stage: deploy_acc
+#   tags: ["test-runner"]
+#   needs:
+#     - job: docker_build_backend
+#       artifacts: true
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH == "acceptance"'
+#   script:
+#     - echo "Deploying backend tag $IMAGE_TAG_BACKEND to acceptance..."
+    # Insert ECS/Fargate or SSH deployment logic here
+
+
+# -------------------------
+# PRODUCTION DEPLOY (AUTO ON MERGE)
+# -------------------------
+# deploy_prod:
+#   stage: deploy_prod
+#   tags: ["test-runner"]
+#   needs:
+#     - job: deploy_acc
+#       artifacts: true
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH == "production"'
+#   script:
+#     - echo "Deploying backend tag $IMAGE_TAG_BACKEND to production..."
+    # Insert prod deploy logic here

@@ -1,7 +1,6 @@
 package com.dashboard.SOFFT.Dashboard.model;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 import lombok.*;
 
 @Getter
@@ -10,44 +9,43 @@ import lombok.*;
 @NoArgsConstructor
 public class Product {
 
-  @Setter(AccessLevel.NONE)
-  private String uuid = UUID.randomUUID().toString();
+   private String uuid;
 
-  private Integer id;
+   private Integer id;
 
-  private Integer truckId;
+   private Integer truckId;
 
-  private String productType;
+   private String productType;
 
-  private String brand;
+   private String brand;
 
-  private String model;
+   private String model;
 
-  private String type;
+   private String type;
 
-  private String configuration;
+   private String configuration;
 
-  private String imageUrl;
+   private String imageUrl;
 
-  private String status;
+   private String status;
 
-  private String color;
+   private String color;
 
-  private LocalDateTime firstRegistrationDate;
+   private LocalDateTime firstRegistrationDate;
 
-  private LocalDateTime productionDate;
+   private LocalDateTime productionDate;
 
-  private Integer mileage;
+   private Integer mileage;
 
-  private Double enginePower;
+   private Double enginePower;
 
-  private String licenseplate;
+   private String licenseplate;
 
-  private Location location;
+   private Location location;
 
-  private String vin;
+   private String vin;
 
-  private Seller seller;
+   private Seller seller;
 
-  private Depot depot;
+   private Depot depot;
 }

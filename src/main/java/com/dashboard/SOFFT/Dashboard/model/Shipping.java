@@ -9,12 +9,11 @@ import lombok.*;
 @NoArgsConstructor
 public class Shipping {
 
-  @Setter(AccessLevel.NONE)
-  private String uuid = UUID.randomUUID().toString();
+   private String uuid = UUID.randomUUID().toString();
 
-  // Port of Loading
-  private Port portOfLoading;
+   // Port of Loading
+   private Port portOfLoading;
 
-  // Port of Destination
-  private Port portOfDestination;
+   // Port of Destination
+   private Port portOfDestination;
 }

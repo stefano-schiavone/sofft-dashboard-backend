@@ -7,6 +7,6 @@ import com.dashboard.SOFFT.Dashboard.model.Message;
 
 public interface IMessageService {
 
-    Message response(MessageDTO messageDto, UserDetails userDetails);
+    Message response(MessageDTO messageDto, UserDetails userDetails, String prompt);
 
 }

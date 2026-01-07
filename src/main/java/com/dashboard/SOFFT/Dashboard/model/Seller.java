@@ -1,6 +1,5 @@
 package com.dashboard.SOFFT.Dashboard.model;
 
-import java.util.UUID;
 import lombok.*;
 
 @Getter
@@ -9,20 +8,19 @@ import lombok.*;
 @NoArgsConstructor
 public class Seller {
 
-  @Setter(AccessLevel.NONE)
-  private String uuid = UUID.randomUUID().toString();
+   private String uuid;
 
-  private String name;
+   private String name;
 
-  private Address address;
+   private Address address;
 
-  private SalesPerson salesPerson;
+   private SalesPerson salesPerson;
 
-  private String companyName;
+   private String companyName;
 
-  private Integer depotId;
+   private Integer depotId;
 
-  private Integer depositPercent;
+   private Integer depositPercent;
 
-  private Integer depositMinimumAmount;
+   private Integer depositMinimumAmount;
 }
