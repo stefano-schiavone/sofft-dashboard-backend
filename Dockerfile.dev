@@ -1,5 +1,5 @@
 # --- Stage 1: Build the JAR file ---
-FROM gradle:8.5-jdk21git  AS builder
+FROM gradle:8.5-jdk21  AS builder
 
 # Set working directory inside the container
 WORKDIR /backend
