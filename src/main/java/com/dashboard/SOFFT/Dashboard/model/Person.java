@@ -1,6 +1,5 @@
 package com.dashboard.SOFFT.Dashboard.model;
 
-import java.util.UUID;
 import lombok.*;
 
 @Getter
@@ -9,15 +8,14 @@ import lombok.*;
 @NoArgsConstructor
 public class Person {
 
-  @Setter(AccessLevel.NONE)
-  private String uuid = UUID.randomUUID().toString();
+   private String uuid;
 
-  // Simplified ID
-  private int personContactId;
+   // Simplified ID
+   private int personContactId;
 
-  private String name;
+   private String name;
 
-  private String email;
+   private String email;
 
-  private int phoneNumber;
+   private int phoneNumber;
 }

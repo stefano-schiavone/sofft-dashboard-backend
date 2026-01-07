@@ -29,26 +29,34 @@ public class SalesOrderService {
 
     @Transactional(readOnly = true)
     public OrdersPageDTO getOrdersPageData() {
-        // Call existing stats method
+        // call existing stats method
         OrdersStatsDTO stats = getDashboardStats();
 
-        // Call existing table data method
+        // call existing table data method
         List<OrdersTableDTO> tableData = getOrdersForTable();
 
-        // Return combined DTO
+        // return combined DTO
         return new OrdersPageDTO(stats, tableData);
     }
 
     public OrdersStatsDTO getDashboardStats() {
         
-        // Set time limit
+        // set time limit
         LocalDateTime thirtyDaysAgo = LocalDateTime.now().minusDays(30);
+        LocalDateTime now = LocalDateTime.now();
 
-        // Set time limits for all queries
-        double revenue = orderRepository.calculateRevenueByStatusAndDateRange(STATUS_DELIVERED, thirtyDaysAgo, null);
-        long pending = orderRepository.countByStatusAndStartDate(STATUS_PENDING, thirtyDaysAgo);
-        long shipped = orderRepository.countByStatusAndStartDate(STATUS_SHIPPED, thirtyDaysAgo);
-        long delivered30d = orderRepository.countByStatusAndStartDate(STATUS_DELIVERED, thirtyDaysAgo);
+        // set time limits for all queries
+        // revenue (Delivered - 30d)
+        double revenue = orderRepository.calculateRevenueByStatusAndDateRange(STATUS_DELIVERED, thirtyDaysAgo, now);
+        
+        // pending orders
+        long pending = orderRepository.countByStatusAllTime(STATUS_PENDING);
+        
+        // shipped orders
+        long shipped = orderRepository.countByStatusAllTime(STATUS_SHIPPED);
+        
+        // delivered 30d
+        long delivered30d = orderRepository.countByStatusSinceStartDate(STATUS_DELIVERED, thirtyDaysAgo);
 
         NumberFormat currencyFormatter = NumberFormat.getCurrencyInstance(Locale.GERMANY);
         currencyFormatter.setMaximumFractionDigits(0);
@@ -67,15 +75,15 @@ public class SalesOrderService {
        
         List<String> top50Ids = orderRepository.findTop50RecentOrderIds();
         
-        // If there is no data, return empty list
+        // if no data, return empty list
         if (top50Ids.isEmpty()) {
             return List.of();
         }
         
-        // Take all details for 50 IDs
+        // take all details for 50 IDs
         List<SalesOfferOrderEntity> orders = orderRepository.findAllWithDetailsByOrderIds(top50Ids);
 
-        // Map to DTO
+        // map to DTO
         return orders.stream()
             .map(this::mapOrderToDTO)
             .collect(Collectors.toList());
@@ -87,7 +95,7 @@ public class SalesOrderService {
             return new OrdersTableDTO(order != null ? order.getOrderId() : "N/A", "ORD-???", "Error: Missing Offer Data", "N/A", "Unknown", null, 0.0, "EUR");
         }
 
-        // Get linked offer
+        // get linked offer
         var offer = order.getSalesOffer();
    
         String customerName = "N/A";
@@ -121,18 +129,18 @@ public class SalesOrderService {
         }
         
         return new OrdersTableDTO(
-            order.getOrderId(), // Use order ID/UUID
+            order.getOrderId(), // use order ID/UUID
             orderId, 
             customerName,
             salesPersonName,
-            mapStatusToString(statusInt), // Pass integer status
+            mapStatusToString(statusInt), // pass integer status
             order.getCreatedAt(),
             totalValue,
             currency
         );
     }
 
-    // Helper to map integer status to String
+    // helper to map integer status to String
     private String mapStatusToString(Integer statusInt) {
         if (statusInt == null) return "Unknown";
         switch (statusInt) {

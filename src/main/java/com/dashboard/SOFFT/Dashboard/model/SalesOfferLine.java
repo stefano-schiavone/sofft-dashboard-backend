@@ -1,7 +1,6 @@
 package com.dashboard.SOFFT.Dashboard.model;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 import lombok.*;
 
 @Getter
@@ -10,50 +9,49 @@ import lombok.*;
 @NoArgsConstructor
 public class SalesOfferLine {
 
-  @Setter(AccessLevel.NONE)
-  private String uuid = UUID.randomUUID().toString();
+   private String uuid;
 
-  private Integer status;
+   private Integer status;
 
-  private LocalDateTime reservedUntil;
+   private LocalDateTime reservedUntil;
 
-  private Product product;
+   private Product product;
 
-  private Price productPrice;
+   private Price productPrice;
 
-  private Delivery delivery;
+   private Delivery delivery;
 
-  private String note;
+   private String note;
 
-  private String financingType;
+   private String financingType;
 
-  private Boolean isProductSeenPhysically;
+   private Boolean isProductSeenPhysically;
 
-  private CrossSellProduct crossSellProducts;
+   private CrossSellProduct crossSellProducts;
 
-  private Integer ticketId;
+   private Integer ticketId;
 
-  private String statusDescription;
+   private String statusDescription;
 
-  private CustomerCompany customerCompany;
+   private CustomerCompany customerCompany;
 
-  private LocalDateTime createdAt;
+   private LocalDateTime createdAt;
 
-  private LocalDateTime updatedAt;
+   private LocalDateTime updatedAt;
 
-  private LocalDateTime expiresAt;
+   private LocalDateTime expiresAt;
 
-  private Price totalPriceExcludingVat;
+   private Price totalPriceExcludingVat;
 
-  private PriceBreakdown priceBreakdown;
+   private PriceBreakdown priceBreakdown;
 
-  private Integer leasingCompanyId;
+   private Integer leasingCompanyId;
 
-  private Double vatRatePercent;
+   private Double vatRatePercent;
 
-  private Boolean isDepositApplicable;
+   private Boolean isDepositApplicable;
 
-  private String agreements;
+   private String agreements;
 
-  private SalesOffer salesOffer;
+   private SalesOffer salesOffer;
 }

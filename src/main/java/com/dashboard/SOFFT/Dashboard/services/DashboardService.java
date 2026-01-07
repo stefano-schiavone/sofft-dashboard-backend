@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.time.temporal.IsoFields;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -19,9 +21,6 @@ public class DashboardService {
 
     @Autowired
     private SalesOfferRepository salesOfferRepository;
-
-    @Autowired
-    private SalesOfferOrderRepository salesOfferOrderRepository;
 
     @Autowired
     private SalesPersonRepository salesPersonRepository;
@@ -132,78 +131,240 @@ public class DashboardService {
         return new DashboardData(weekly, summary, topSalesmen, topCountries, offersPerVehicle30);
     }
 
-    public KPIsDashboardData getKPIsDashboardData() {
-        String topSalesPerson = salesPersonRepository.findTopSalesPersonName();
+    public KPIsDashboardData getKPIsDashboardData(
+        LocalDateTime startDate,
+        LocalDateTime endDate,
+        String salesPersonUuids, 
+        String countryCodes,
+        String vehicleBrands,
+        String vehicleTypes,
+        String incoterms
+    ) {
+        // Top sales person
+        String topSalesPerson = salesPersonRepository.findTopSalesPersonNameByOfferCount(
+            startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms
+        );
+        if (topSalesPerson == null) topSalesPerson = "No data yet";
 
-        String topCountryOffersCode = salesOfferRepository.findTopCountryWithMostOffers();
-        String topCountryByOffers = convertCountryCode(topCountryOffersCode);
+        // Top country by offers
+        String topCountryOffersCode = salesOfferRepository.findTopCountryWithMostOffers(
+            
+        );
+        String topCountryByOffers = (topCountryOffersCode == null) 
+            ? "No data yet" 
+            : convertCountryCode(topCountryOffersCode);
 
-        String topCountrySalesCode = salesOfferOrderRepository.findTopCountryWithMostSalesOrders();
-        String topCountryBySalesOrders = convertCountryCode(topCountrySalesCode);
+        // Offers created
+        Long offersCreated = salesOfferRepository.offersCreated(
+            startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms
+        );
+        if (offersCreated == null) offersCreated = 0L;
 
-        String topCountryRevenueCode = salesOfferOrderRepository.findTopCountryWithHighestRevenue();
-        String topCountryByRevenue = convertCountryCode(topCountryRevenueCode);
+        // Average offer value
+        Double averageOfferValue = salesOfferRepository.averageOfferValue(
+            startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms
+        );
+        if (averageOfferValue == null) averageOfferValue = 0.0;
 
-        List<TopSalesman> topSalesmenByOffers = salesOfferRepository.getTopSalesmen()
-            .stream()
-            .map(obj -> new TopSalesman(
-                    (String) obj[0],                // name
-                    ((Number) obj[1]).longValue(),  // offers
-                    0L                           
-            ))
-            .collect(Collectors.toList());
+        // Top vehicle category by value
+        String topVehicleCategoryByValue = salesOfferRepository.topVehicleCategoryByValue(
+            startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms
+        );
+        if (topVehicleCategoryByValue == null) topVehicleCategoryByValue = "No data yet";
 
-        List<OffersPerSalesmanOverTime> rawOffers = salesOfferRepository.getOffersPerSalesmanOverTimeThisYear()
-            .stream()
-            .map(obj -> new OffersPerSalesmanOverTime(
-                (String) obj[0],                // salesman name
-                (String) obj[1],                // month name 
-                ((Number) obj[2]).longValue()   // offers
-            ))
-            .collect(Collectors.toList());
-    
-        Set<String> salesmen = rawOffers.stream()
-                .map(OffersPerSalesmanOverTime::getSalesmanName)
-                .collect(Collectors.toSet());
-        
-        String[] monthNames = {"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"};
-        
-        List<Map<String, Object>> pivotedOffers = new ArrayList<>();
-        
-        for (String month : monthNames) {
-            Map<String, Object> monthData = new LinkedHashMap<>();
-            monthData.put("month", month);
-        
-            for (String salesman : salesmen) {
-                Optional<OffersPerSalesmanOverTime> match = rawOffers.stream()
-                        .filter(o -> o.getMonth().equals(month) && o.getSalesmanName().equals(salesman))
-                        .findFirst();
-        
-                monthData.put(salesman, match.map(OffersPerSalesmanOverTime::getOffers).orElse(0L));
-            }
-        
-            pivotedOffers.add(monthData);
-        }
+        // Offers Over Time (line chart)
+        List<OffersOverTimeDTO> offersOverTime = getOffersOverTime(
+            startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms
+        );
+
+        // Offers Per Salesman (bar chart)
+        List<OffersPerSalesmanDTO> offersPerSalesman = getOffersPerSalesman(
+            startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms
+        );
+
+        // Offers Per Country (bar chart)
+        List<OffersPerCountryDTO> offersPerCountry = getOffersPerCountry(
+            startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms
+        );
+
+        // Offers Value Over Time (line chart)
+        List<OffersValueOverTimeDTO> offersValueOverTime = getOffersValueOverTime(
+            startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms
+        );
 
         return new KPIsDashboardData(
             topSalesPerson,
             topCountryByOffers,
-            topCountryBySalesOrders,
-            topCountryByRevenue,
-            topSalesmenByOffers,
-            pivotedOffers
+            offersCreated,
+            averageOfferValue,
+            topVehicleCategoryByValue,
+            offersOverTime,
+            offersPerSalesman,
+            offersPerCountry,
+            offersValueOverTime
         );
     }
 
     // Helper to convert country code into country
     private String convertCountryCode(String code) {
         if (code == null) return "Unknown";
+    
         try {
-            Locale locale = new Locale("", code);
-            String countryName = locale.getDisplayCountry(Locale.ENGLISH);
-            return (countryName == null || countryName.isBlank()) ? "Unknown" : countryName;
+            for (String iso2 : Locale.getISOCountries()) {
+                Locale locale = new Locale("", iso2);
+                if (locale.getISO3Country().equalsIgnoreCase(code)) {
+                    String countryName = locale.getDisplayCountry(Locale.ENGLISH);
+                    return (countryName == null || countryName.isBlank()) ? "Unknown" : countryName;
+                }
+            }
+            return "Unknown";
         } catch (Exception e) {
             return "Unknown";
         }
+    }    
+
+    public List<OffersOverTimeDTO> getOffersOverTime(
+        LocalDateTime startDate,
+        LocalDateTime endDate,
+        String salesPersonUuids, 
+        String countryCodes,
+        String vehicleBrands,
+        String vehicleTypes,
+        String incoterms
+    ) {
+        long days = ChronoUnit.DAYS.between(startDate, endDate);
+
+        List<Object[]> raw;
+        if (days <= 30) { 
+            raw = salesOfferRepository.getOffersOverTimeByDay(
+                startDate, endDate, salesPersonUuids, countryCodes,
+                vehicleBrands, vehicleTypes, incoterms
+            );
+        } 
+        else if (days <= 365) { 
+            raw = salesOfferRepository.getOffersOverTimeByMonth(
+                startDate, endDate, salesPersonUuids, countryCodes,
+                vehicleBrands, vehicleTypes, incoterms
+            );
+        } 
+        else { 
+            raw = salesOfferRepository.getOffersOverTimeByYear(
+                startDate, endDate, salesPersonUuids, countryCodes,
+                vehicleBrands, vehicleTypes, incoterms
+            );
+        }
+
+        return raw.stream()
+            .map(r -> new OffersOverTimeDTO(
+                formatPeriod(r[0].toString()),
+                ((Number) r[1]).longValue()
+            ))    
+            .collect(Collectors.toList());
     }
+
+    public List<OffersPerSalesmanDTO> getOffersPerSalesman(
+        LocalDateTime startDate,
+        LocalDateTime endDate,
+        String salesPersonUuids, 
+        String countryCodes,
+        String vehicleBrands,
+        String vehicleTypes,
+        String incoterms
+    ) {
+        List<Object[]> raw = salesOfferRepository.getOffersPerSalesman(
+            startDate, endDate, salesPersonUuids, countryCodes,
+            vehicleBrands, vehicleTypes, incoterms
+        );
+
+        return raw.stream()
+            .map(r -> new OffersPerSalesmanDTO(
+                    r[0].toString(),
+                    ((Number) r[1]).longValue()
+            ))
+            .collect(Collectors.toList());
+    }
+
+    public List<OffersPerCountryDTO> getOffersPerCountry(
+        LocalDateTime startDate,
+        LocalDateTime endDate,
+        String salesPersonUuids, 
+        String countryCodes,
+        String vehicleBrands,
+        String vehicleTypes,
+        String incoterms
+    ) {
+        List<Object[]> raw = salesOfferRepository.getOffersPerCountry(
+            startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms
+        );
+    
+        return raw.stream()
+            .map(r -> new OffersPerCountryDTO( r[0] != null ? r[0].toString() : "Unknown", ((Number) r[1]).longValue()))
+            .collect(Collectors.toList());
+    }    
+
+    public List<OffersValueOverTimeDTO> getOffersValueOverTime(
+        LocalDateTime startDate,
+        LocalDateTime endDate,
+        String salesPersonUuids, 
+        String countryCodes,
+        String vehicleBrands,
+        String vehicleTypes,
+        String incoterms
+    ) {
+
+        long days = ChronoUnit.DAYS.between(startDate, endDate);
+
+        List<Object[]> raw;
+
+        if (days <= 30) { 
+            raw = salesOfferRepository.getOffersValueOverTimeByDay(
+                    startDate, endDate, salesPersonUuids, countryCodes,
+                    vehicleBrands, vehicleTypes, incoterms
+            );
+        } else if (days <= 365) {
+            raw = salesOfferRepository.getOffersValueOverTimeByMonth(
+                    startDate, endDate, salesPersonUuids, countryCodes,
+                    vehicleBrands, vehicleTypes, incoterms
+            );
+        } else {
+            raw = salesOfferRepository.getOffersValueOverTimeByYear(
+                    startDate, endDate, salesPersonUuids, countryCodes,
+                    vehicleBrands, vehicleTypes, incoterms
+            );
+        }
+
+        return raw.stream()
+            .map(r -> new OffersValueOverTimeDTO(
+                formatPeriod(r[0].toString()),
+                r[1] != null ? ((Number) r[1]).doubleValue() : 0.0
+            ))
+            .collect(Collectors.toList());
+    }
+
+    private String formatPeriod(String periodStr) {
+        try {
+            if (periodStr.length() == 10) { 
+                // yyyy-MM-dd → 01 Jan 2025
+                LocalDate date = LocalDate.parse(periodStr);
+                return date.getDayOfMonth() + " " +
+                       date.getMonth().toString().substring(0, 3).toLowerCase().substring(0,1).toUpperCase()
+                       + date.getMonth().toString().substring(1,3).toLowerCase() +
+                       " " + date.getYear();
+            } 
+            else if (periodStr.length() == 7) { 
+                // yyyy-MM → Jan 2025
+                YearMonth ym = YearMonth.parse(periodStr);
+                String month = ym.getMonth().toString();
+                String formattedMonth = month.substring(0,1).toUpperCase() + month.substring(1,3).toLowerCase();
+                return formattedMonth + " " + ym.getYear();
+            }
+            else {  
+                // yyyy → 2025
+                return periodStr;
+            }
+    
+        } catch (Exception e) {
+            return periodStr; // fallback
+        }
+    }    
 }
