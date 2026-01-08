@@ -157,14 +157,11 @@ deploy_acc:
   rules:
     - if: '$CI_COMMIT_BRANCH == "acceptance"'
   script:
-    - aws sts get-caller-identity
-    - aws configure list
-    - echo "REGION=$AWS_DEFAULT_REGION CLUSTER=$ECS_CLUSTER SERVICE=$ECS_SERVICE"
     - export NEW_IMAGE="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_BACKEND"
     - echo "Deploying $NEW_IMAGE to ECS (acceptance)..."
 
     # 1) Pull current task definition JSON
-    - aws ecs describe-task-definition --task-definition "$ECS_TASKDEF_FAMILY" --region "$AWS_DEFAULT_REGION" > td.json
+    - aws ecs describe-task-definition --task-definition "$ECS_TASKDEF_FAMILY" > td.json
 
     # 2) Create a new task def JSON with updated container image (no jq needed)
     - |
@@ -189,8 +186,8 @@ deploy_acc:
         print("Wrote td-new.json with image:", new_image)
         PY
     - export NEW_TD_ARN="$(aws ecs register-task-definition --cli-input-json file://td-new.json --query 'taskDefinition.taskDefinitionArn' --output text)"
-    - aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" --task-definition "$NEW_TD_ARN" --region "$AWS_DEFAULT_REGION"
-    - aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" --region "$AWS_DEFAULT_REGION"
+    - aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" --task-definition "$NEW_TD_ARN"
+    - aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
 
 # ============================================================
 # PRODUCTION → DOCKER BUILD & PUSH (REBUILD HERE)
@@ -234,7 +231,7 @@ deploy_prod:
     - echo "Deploying $NEW_IMAGE to ECS (production)..."
 
     # 1) Pull current task definition JSON
-    - aws ecs describe-task-definition --task-definition "$ECS_TASKDEF_FAMILY" --region "$AWS_DEFAULT_REGION" > td.json
+    - aws ecs describe-task-definition --task-definition "$ECS_TASKDEF_FAMILY" > td.json
 
     # 2) Create a new task def JSON with updated container image (no jq needed)
     - |
@@ -259,8 +256,5 @@ deploy_prod:
         print("Wrote td-new.json with image:", new_image)
         PY
     - export NEW_TD_ARN="$(aws ecs register-task-definition --cli-input-json file://td-new.json --query 'taskDefinition.taskDefinitionArn' --output text)"
-    #- aws ecs describe-clusters --clusters "$ECS_CLUSTER" --region "$AWS_DEFAULT_REGION"
-    #- aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" --region "$AWS_DEFAULT_REGION"
-    - aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" --task-definition "$NEW_TD_ARN" --region "$AWS_DEFAULT_REGION"
-    - aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" --region "$AWS_DEFAULT_REGION"
-
+    - aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" --task-definition "$NEW_TD_ARN"
+    - aws ecs wait services-stable --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE"
