@@ -157,6 +157,9 @@ deploy_acc:
   rules:
     - if: '$CI_COMMIT_BRANCH == "acceptance"'
   script:
+    - aws sts get-caller-identity
+    - aws configure list
+    - echo "REGION=$AWS_DEFAULT_REGION CLUSTER=$ECS_CLUSTER SERVICE=$ECS_SERVICE"
     - export NEW_IMAGE="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG_BACKEND"
     - echo "Deploying $NEW_IMAGE to ECS (acceptance)..."
 
