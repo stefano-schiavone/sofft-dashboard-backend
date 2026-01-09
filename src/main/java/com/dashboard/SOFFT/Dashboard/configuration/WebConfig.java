@@ -15,7 +15,7 @@ public class WebConfig {
          @Override
          public void addCorsMappings(@NonNull CorsRegistry registry) {
             registry.addMapping("/**")
-                  .allowedOrigins("http://localhost:5173", "http://localhost:5174", "http://145.220.74.148:3000", "https://worldbas.xyz")
+                  .allowedOrigins("http://localhost:5173", "http://localhost:5174", "http://145.220.74.148:3000", "https://worldbas.xyz", "https://acc.worldbas.xyz")
                   .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                   .allowedHeaders("*")
                   .exposedHeaders("Authorization")
