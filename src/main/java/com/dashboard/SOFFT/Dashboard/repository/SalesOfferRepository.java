@@ -626,45 +626,45 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
    List<Object[]> countSalesOffersPerCompanyPerMonth(@Param("countryCode") String countryCode);
 
    @Query(value = """
-             SELECT sp.name
-             FROM sales_offer so
-             JOIN sales_person sp ON sp.uuid = so.sales_person_uuid::uuid
-             WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-               AND (:endDate IS NULL OR so.created_at <= :endDate)
-               AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid::uuid IN (
-                 SELECT CAST(value AS uuid) FROM unnest(string_to_array(:salesPersonUuidsStr, ',')) AS value
-               ))
-               AND (:countryCodesStr IS NULL OR so.customer_company_uuid::uuid IN (
-                 SELECT cc.uuid FROM customer_company cc
-                 JOIN address a ON a.customer_company_uuid = cc.uuid
-                 WHERE a.country_code IN (
-                   SELECT value FROM unnest(string_to_array(:countryCodesStr, ',')) AS value
-                 )
-               ))
-               AND (:vehicleBrandsStr IS NULL OR so.uuid::uuid IN (
-                 SELECT sol.sales_offer_uuid FROM sales_offer_line sol
-                 JOIN product pr ON pr.uuid = sol.product_uuid::uuid
-                 WHERE pr.brand IN (
-                   SELECT value FROM unnest(string_to_array(:vehicleBrandsStr, ',')) AS value
-                 )
-               ))
-               AND (:vehicleTypesStr IS NULL OR so.uuid::uuid IN (
-                 SELECT sol.sales_offer_uuid FROM sales_offer_line sol
-                 JOIN product pr ON pr.uuid = sol.product_uuid::uuid
-                 WHERE pr.product_type IN (
-                   SELECT value FROM unnest(string_to_array(:vehicleTypesStr, ',')) AS value
-                 )
-               ))
-               AND (:incotermsStr IS NULL OR so.uuid::uuid IN (
-                 SELECT sol.sales_offer_uuid FROM sales_offer_line sol
-                 JOIN delivery d ON d.uuid = sol.delivery_uuid::uuid
-                 WHERE d.incoterm IN (
-                   SELECT value FROM unnest(string_to_array(:incotermsStr, ',')) AS value
-                 )
-               ))
-             GROUP BY sp.uuid, sp.name
-             ORDER BY COUNT(DISTINCT so.uuid) DESC
-             LIMIT 1
+           SELECT sp.name
+           FROM sales_offer so
+           JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
+           WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+             AND (:endDate IS NULL OR so.created_at <= :endDate)
+             AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (
+               SELECT value FROM unnest(string_to_array(:salesPersonUuidsStr, ',')) AS value
+             ))
+             AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+               SELECT cc.uuid FROM customer_company cc
+               JOIN address a ON a.customer_company_uuid = cc.uuid
+               WHERE a.country_code IN (
+                 SELECT value FROM unnest(string_to_array(:countryCodesStr, ',')) AS value
+               )
+             ))
+             AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+               SELECT sol.sales_offer_uuid FROM sales_offer_line sol
+               JOIN product pr ON pr.uuid = sol.product_uuid
+               WHERE pr.brand IN (
+                 SELECT value FROM unnest(string_to_array(:vehicleBrandsStr, ',')) AS value
+               )
+             ))
+             AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+               SELECT sol.sales_offer_uuid FROM sales_offer_line sol
+               JOIN product pr ON pr.uuid = sol.product_uuid
+               WHERE pr.product_type IN (
+                 SELECT value FROM unnest(string_to_array(:vehicleTypesStr, ',')) AS value
+               )
+             ))
+             AND (:incotermsStr IS NULL OR so.uuid IN (
+               SELECT sol.sales_offer_uuid FROM sales_offer_line sol
+               JOIN delivery d ON d.uuid = sol.delivery_uuid
+               WHERE d.incoterm IN (
+                 SELECT value FROM unnest(string_to_array(:incotermsStr, ',')) AS value
+               )
+             ))
+           GROUP BY sp.uuid, sp.name
+           ORDER BY COUNT(DISTINCT so.uuid) DESC
+           LIMIT 1
          """, nativeQuery = true)
    String findTopSalesPersonNameByOfferCount(
          @Param("startDate") LocalDateTime startDate,
