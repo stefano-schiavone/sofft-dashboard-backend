@@ -3,13 +3,14 @@ package com.dashboard.SOFFT.Dashboard.repository;
 import com.dashboard.SOFFT.Dashboard.repository.entity.SalesOfferOrderEntity;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface SalesOfferOrderRepository extends JpaRepository<SalesOfferOrderEntity, String> {
+public interface SalesOfferOrderRepository extends JpaRepository<SalesOfferOrderEntity, UUID> {
 
    // Top country with most sales orders
    @Query(value = """
@@ -101,7 +102,7 @@ public interface SalesOfferOrderRepository extends JpaRepository<SalesOfferOrder
          """, nativeQuery = true)
    List<String> findTop50RecentOrderIds();
 
-   // Fetch detailed entities
+   // Fetch detailed entities (JPQL)
    @Query(value = """
          SELECT o FROM SalesOfferOrderEntity o
          LEFT JOIN FETCH o.salesOffer s

@@ -29,27 +29,25 @@ public class GeocodeWorker {
       this.addressEventService = addressEventService;
    }
 
-   // Runs every 500ms
    @Scheduled(fixedDelay = 1000)
    public void dispatchWork() {
-      // acquirePendingUuids now returns List<String> (raw uuid column values)
-      List<String> uuidStrings = repository.acquirePendingUuids();
-      if (uuidStrings.size() < 1)
+      // acquirePendingUuids now returns List<UUID> (native psql type)
+      List<UUID> uuidList = repository.acquirePendingUuids();
+      if (uuidList.size() < 1)
          return;
-      System.out.println("GeocodeWorker.dispatchWork: found " + uuidStrings.size() + " pending address rows");
+      System.out.println("GeocodeWorker.dispatchWork: found " + uuidList.size() + " pending address rows");
 
-      for (String idStr : uuidStrings) {
-         if (idStr == null) {
+      for (UUID uuid : uuidList) {
+         if (uuid == null) {
             System.out.println("GeocodeWorker.dispatchWork: skipping null uuid");
             continue;
          }
 
          try {
-            UUID uuid = UUID.fromString(idStr);
             processIdAsync(uuid);
          } catch (IllegalArgumentException e) {
-            // The DB row contains a non-UUID value (e.g. "fallback-..."), skip and log
-            System.out.println("GeocodeWorker.dispatchWork: skipping invalid uuid value from DB: '" + idStr + "'");
+            // The DB row contains a non-UUID value (should not happen with UUID column)
+            System.out.println("GeocodeWorker.dispatchWork: skipping invalid uuid value from DB: '" + uuid + "'");
          }
       }
    }
@@ -58,22 +56,8 @@ public class GeocodeWorker {
    @Transactional
    public void processIdAsync(UUID uuid) {
       System.out.println("GeocodeWorker.processIdAsync: submitting async job for " + uuid);
-      // Address a =
-      mapper.toModel(repository.findById(uuid.toString()).orElseThrow());
-      // AddressEntity ae = repository.findById(uuid.toString()).orElseThrow();
-      // // debug right after mapping
-      // System.out.println("AE class: " + ae.getClass().getName());
-      // System.out.println("AE.getUuid(): " + ae.getUuid());
-      // System.out.println("AE.getCountryCode(): " + ae.getCountryCode());
-      // System.out.println("AE.getGeocodeStatus(): " + ae.getGeocodeStatus());
 
-      // Address a = mapper.toModel(ae);
-
-      // System.out.println("Mapped Address class: " + a.getClass().getName());
-      // System.out.println("Mapped.getUuid(): " + a.getUuid());
-      // System.out.println("Mapped.getCountryCode(): " + a.getCountryCode());
-      // System.out.println("Mapped.getGeocodeStatus(): " + a.getGeocodeStatus());
-
+      mapper.toModel(repository.findById(uuid).orElseThrow());
       try {
          processId(uuid);
       } catch (Exception e) {
@@ -84,18 +68,17 @@ public class GeocodeWorker {
 
    private void processId(UUID uuid) {
       System.out.println("GeocodeWorker.processId: processing " + uuid);
-      Address a = mapper.toModel(repository.findById(uuid.toString()).orElseThrow());
+      Address a = mapper.toModel(repository.findById(uuid).orElseThrow());
 
       if (!"IN_PROGRESS".equals(a.getGeocodeStatus()) && !"PENDING".equals(a.getGeocodeStatus())
             && !"FAILED".equals(a.getGeocodeStatus())) {
-         System.out
-               .println(
-                     "GeocodeWorker.processId: skipping " + uuid + " because geocode_status=" + a.getGeocodeStatus());
+         System.out.println(
+               "GeocodeWorker.processId: skipping " + uuid + " because geocode_status=" + a.getGeocodeStatus());
          return;
       }
 
       try {
-         repository.markInProgress(uuid.toString()); // implement this if not existing
+         repository.markInProgress(uuid);
          a.setGeocodeStatus("IN_PROGRESS");
          try {
             addressEventService.sendAddressUpdate(a);
@@ -109,7 +92,7 @@ public class GeocodeWorker {
       GeocodeResult r = geocoder.geocodeWithRateLimit(a);
 
       if (r.isSuccess()) {
-         repository.markSuccess(uuid.toString(), r.getLat(), r.getLon(), r.getProvider());
+         repository.markSuccess(uuid, r.getLat(), r.getLon());
          // Update the in-memory model and notify using eventService
          a.setLatitude(r.getLat());
          a.setLongitude(r.getLon());
@@ -122,10 +105,10 @@ public class GeocodeWorker {
          System.out.println(
                "GeocodeWorker.processId: success for " + uuid + " -> lat=" + r.getLat() + " lon=" + r.getLon());
       } else if (r.isRetryable()) {
-         repository.incrementAttemptAndResetToPending(uuid.toString(), r.getError());
+         repository.incrementAttemptAndResetToPending(uuid);
          System.out.println("GeocodeWorker.processId: retryable failure for " + uuid + " -> " + r.getError());
       } else {
-         repository.markFailed(uuid.toString(), r.getError());
+         repository.markFailed(uuid);
          System.out.println("GeocodeWorker.processId: permanent failure for " + uuid + " -> " + r.getError());
       }
    }

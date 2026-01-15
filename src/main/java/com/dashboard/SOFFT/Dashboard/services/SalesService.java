@@ -14,6 +14,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -83,7 +85,7 @@ public class SalesService implements ISalesService {
             // exists)
             if (dto.getAddressUuid() != null) {
                try {
-                  Optional<AddressEntity> aeOpt = addressRepository.findById(dto.getAddressUuid());
+                  Optional<AddressEntity> aeOpt = addressRepository.findById(UUID.fromString(dto.getAddressUuid()));
                   if (aeOpt.isPresent()) {
                      AddressEntity ae = aeOpt.get();
 

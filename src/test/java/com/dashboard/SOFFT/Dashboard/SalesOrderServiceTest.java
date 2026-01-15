@@ -24,92 +24,92 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class SalesOrderServiceTest {
 
-    @Mock
-    private SalesOfferOrderRepository orderRepository;
+   @Mock
+   private SalesOfferOrderRepository orderRepository;
 
-    @InjectMocks
-    private SalesOrderService salesOrderService;
+   @InjectMocks
+   private SalesOrderService salesOrderService;
 
-    private SalesOfferOrderEntity mockOrder;
-    private SalesOfferEntity mockOffer;
+   private SalesOfferOrderEntity mockOrder;
+   private SalesOfferEntity mockOffer;
 
-    @BeforeEach
-    void setUp() {
-        PriceEntity price = new PriceEntity();
-        price.setAmount(5000.0);
-        price.setCurrency("EUR");
+   @BeforeEach
+   void setUp() {
+      PriceEntity price = new PriceEntity();
+      price.setAmount(5000.0);
+      price.setCurrency("EUR");
 
-        CustomerCompanyEntity customer = new CustomerCompanyEntity();
-        customer.setName("Acme Corp");
+      CustomerCompanyEntity customer = new CustomerCompanyEntity();
+      customer.setName("Acme Corp");
 
-        SalesPersonEntity salesPerson = new SalesPersonEntity();
-        salesPerson.setName("Kate Russell");
+      SalesPersonEntity salesPerson = new SalesPersonEntity();
+      salesPerson.setName("Kate Russell");
 
-        mockOffer = new SalesOfferEntity();
-        mockOffer.setReferenceId("OFF-101");
-        mockOffer.setStatus(3); 
-        mockOffer.setTotalPriceExcludingVat(price);
-        mockOffer.setCustomerCompany(customer);
-        mockOffer.setSalesPerson(salesPerson);
-        mockOffer.setCurrency("EUR");
+      mockOffer = new SalesOfferEntity();
+      mockOffer.setReferenceId("OFF-101");
+      mockOffer.setStatus(3);
+      mockOffer.setTotalPriceExcludingVat(price);
+      mockOffer.setCustomerCompany(customer);
+      mockOffer.setSalesPerson(salesPerson);
+      mockOffer.setCurrency("EUR");
 
-        mockOrder = new SalesOfferOrderEntity();
-        mockOrder.setOrderId("ORD-2025-001");
-        mockOrder.setCreatedAt(LocalDateTime.now());
-        mockOrder.setSalesOffer(mockOffer);
-    }
+      mockOrder = new SalesOfferOrderEntity();
+      mockOrder.setOrderId("ORD-2025-001");
+      mockOrder.setCreatedAt(LocalDateTime.now());
+      mockOrder.setSalesOffer(mockOffer);
+   }
 
-    @Test
-    void testGetDashboardStats_CalculatesCorrectly() {
-        
-        when(orderRepository.calculateRevenueByStatusAndDateRange(eq(3), any(), any()))
+   @Test
+   void testGetDashboardStats_CalculatesCorrectly() {
+
+      when(orderRepository.calculateRevenueByStatusAndDateRange(eq(3), any(), any()))
             .thenReturn(15000.0);
-        
-        when(orderRepository.countByStatusAndStartDate(eq(1), any()))
+
+      when(orderRepository.countByStatusAllTime(eq(1)))
             .thenReturn(5L);
-        when(orderRepository.countByStatusAndStartDate(eq(2), any()))
+      when(orderRepository.countByStatusAllTime(eq(2)))
             .thenReturn(2L);
-        when(orderRepository.countByStatusAndStartDate(eq(3), any()))
+      when(orderRepository.countByStatusAllTime(eq(3)))
             .thenReturn(10L);
 
-        OrdersStatsDTO stats = salesOrderService.getDashboardStats();
+      OrdersStatsDTO stats = salesOrderService.getDashboardStats();
 
-        assertNotNull(stats);
-        assertTrue(stats.totalRevenue().contains("15.000")); 
-        assertEquals(5L, stats.pendingOrders());
-        assertEquals(2L, stats.shippedOrders());
-        assertEquals(10L, stats.deliveredOrders30d());
-    }
+      assertNotNull(stats);
+      assertTrue(stats.totalRevenue().contains("15.000"));
+      assertEquals(5L, stats.pendingOrders());
+      assertEquals(2L, stats.shippedOrders());
+      assertEquals(10L, stats.deliveredOrders30d());
+   }
 
-    @Test
-    void testGetOrdersForTable_UsesOptimizedQuery() {
-        String orderId = "ORD-2025-001";
-        
-        when(orderRepository.findTop50RecentOrderIds()).thenReturn(List.of(orderId));
-        when(orderRepository.findAllWithDetailsByOrderIds(List.of(orderId))).thenReturn(List.of(mockOrder));
+   @Test
+   void testGetOrdersForTable_UsesOptimizedQuery() {
+      String orderId = "ORD-2025-001";
 
-        List<OrdersTableDTO> result = salesOrderService.getOrdersForTable();
+      when(orderRepository.findTop50RecentOrderIds()).thenReturn(List.of(orderId));
+      when(orderRepository.findAllWithDetailsByOrderIds(List.of(orderId))).thenReturn(List.of(mockOrder));
 
-        assertEquals(1, result.size());
-        OrdersTableDTO dto = result.get(0);
-        
-        assertEquals("OFF-101", dto.orderId()); 
-        
-        assertEquals("Acme Corp", dto.customerName());
-        assertEquals("Delivered", dto.status());
-    }
+      List<OrdersTableDTO> result = salesOrderService.getOrdersForTable();
 
-    @Test
-    void testGetOrdersPageData_ReturnsCombinedDTO() {
-        when(orderRepository.findTop50RecentOrderIds()).thenReturn(Collections.emptyList());
-        // lenient is used to avoid stubbing issues if logic changes
-        lenient().when(orderRepository.calculateRevenueByStatusAndDateRange(anyInt(), any(), any()))
+      assertEquals(1, result.size());
+      OrdersTableDTO dto = result.get(0);
+
+      assertEquals("OFF-101", dto.orderId());
+
+      assertEquals("Acme Corp", dto.customerName());
+      assertEquals("Delivered", dto.status());
+   }
+
+   @Test
+   void testGetOrdersPageData_ReturnsCombinedDTO() {
+      when(orderRepository.findTop50RecentOrderIds()).thenReturn(Collections.emptyList());
+      // lenient is used to avoid stubbing issues if logic changes
+      lenient().when(orderRepository.calculateRevenueByStatusAndDateRange(anyInt(), any(), any()))
             .thenReturn(0.0);
 
-        OrdersPageDTO pageData = salesOrderService.getOrdersPageData();
+      OrdersPageDTO pageData = salesOrderService.getOrdersPageData();
 
-        assertNotNull(pageData);
-        assertNotNull(pageData.stats());
-        assertTrue(pageData.tableData().isEmpty());
-    }
+      assertNotNull(pageData);
+      assertNotNull(pageData.stats());
+      assertTrue(pageData.tableData().isEmpty());
+   }
 }

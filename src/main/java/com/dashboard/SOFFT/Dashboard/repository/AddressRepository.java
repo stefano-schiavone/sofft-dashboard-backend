@@ -3,70 +3,69 @@ package com.dashboard.SOFFT.Dashboard.repository;
 import com.dashboard.SOFFT.Dashboard.repository.entity.AddressEntity;
 
 import jakarta.transaction.Transactional;
-
 import java.util.List;
 import java.util.UUID;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface AddressRepository extends JpaRepository<AddressEntity, String> {
+public interface AddressRepository extends JpaRepository<AddressEntity, UUID> {
+
    @Query(value = """
-         SELECT DISTINCT country_code
-         FROM dbo.address
+         SELECT DISTINCT TRIM(country_code)
+         FROM address
          WHERE country_code IS NOT NULL
-           AND LTRIM(RTRIM(country_code)) <> ''
+           AND TRIM(country_code) <> ''
          """, nativeQuery = true)
    List<String> findDistinctCountryCodes();
 
    @Query(value = """
          SELECT uuid
-         FROM dbo.address
+         FROM address
          WHERE geocode_status IN ('PENDING', 'IN_PROGRESS', 'FAILED')
          FOR UPDATE SKIP LOCKED
          """, nativeQuery = true)
-   List<String> acquirePendingUuids();
+   List<UUID> acquirePendingUuids();
 
    @Modifying
    @Transactional
    @Query(value = """
-         UPDATE dbo.address
+         UPDATE address
          SET geocode_status = 'FAILED'
          WHERE uuid = :uuid
          """, nativeQuery = true)
-   void markFailed(String uuid, String error);
+   void markFailed(UUID uuid);
 
    @Modifying
    @Transactional
    @Query(value = """
-         UPDATE dbo.address
+         UPDATE address
          SET geocode_status = 'IN_PROGRESS'
          WHERE uuid = :uuid
          """, nativeQuery = true)
-   void markInProgress(String uuid);
+   void markInProgress(UUID uuid);
 
    @Modifying
    @Transactional
    @Query(value = """
-         UPDATE dbo.address
+         UPDATE address
          SET latitude = :lat,
              longitude = :lon,
              geocode_status = 'SUCCESS'
          WHERE uuid = :uuid
          """, nativeQuery = true)
-   void markSuccess(String uuid, double lat, double lon, String provider);
+   void markSuccess(UUID uuid, double lat, double lon);
 
    @Modifying
    @Transactional
    @Query(value = """
-         UPDATE dbo.address
+         UPDATE address
          SET geocode_status = 'PENDING'
          WHERE uuid = :uuid
          """, nativeQuery = true)
-   void incrementAttemptAndResetToPending(String uuid, String error);
+   void incrementAttemptAndResetToPending(UUID uuid);
 
    @Query(value = """
          SELECT
@@ -76,7 +75,7 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              COUNT(DISTINCT so.uuid) AS number_of_offers,
              SUM(pb.items_total) AS total_revenue,
              ROUND(AVG(pb.items_total), 2) AS avg_revenue_per_offer
-         FROM dbo.address a
+         FROM address a
          LEFT JOIN customer_company cc ON a.customer_company_uuid = cc.uuid
          LEFT JOIN sales_offer so ON cc.uuid = so.customer_company_uuid
          LEFT JOIN price_breakdown pb ON so.price_breakdown_uuid = pb.uuid
@@ -85,10 +84,9 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              AND so.created_at IS NOT NULL
          GROUP BY a.country_code, a.city
          HAVING COUNT(DISTINCT so.uuid) > 0
-         ORDER BY total_revenue DESC;
-            """, nativeQuery = true)
-
-   public List<Object[]> geographicRevenueDistribution();
+         ORDER BY total_revenue DESC
+         """, nativeQuery = true)
+   List<Object[]> geographicRevenueDistribution();
 
    @Query(value = """
          SELECT
@@ -98,7 +96,7 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              COUNT(DISTINCT so.uuid) AS number_of_offers,
              SUM(pb.items_total) AS total_revenue,
              ROUND(AVG(pb.items_total), 2) AS avg_revenue_per_offer
-         FROM dbo.address a
+         FROM address a
          LEFT JOIN customer_company cc ON a.customer_company_uuid = cc.uuid
          LEFT JOIN sales_offer so ON cc.uuid = so.customer_company_uuid
          LEFT JOIN price_breakdown pb ON so.price_breakdown_uuid = pb.uuid
@@ -107,10 +105,9 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              AND so.created_at IS NOT NULL
          GROUP BY a.country_code, a.city
          HAVING COUNT(DISTINCT so.uuid) > 0
-         ORDER BY total_revenue DESC;
-            """, nativeQuery = true)
-
-   public List<Object[]> price();
+         ORDER BY total_revenue DESC
+         """, nativeQuery = true)
+   List<Object[]> price();
 
    @Query(value = """
          SELECT
@@ -122,17 +119,16 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              a_from.country_code AS origin_country,
              a_to.country_code AS destination_country
          FROM delivery d
-         LEFT JOIN dbo.shipping s ON d.shipping_uuid = s.uuid
+         LEFT JOIN shipping s ON d.shipping_uuid = s.uuid
          LEFT JOIN port p_loading ON s.port_of_loading = p_loading.uuid
          LEFT JOIN port p_dest ON s.port_of_destination = p_dest.uuid
-         LEFT JOIN dbo.address a_from ON d.from_address_uuid = a_from.uuid
-         LEFT JOIN dbo.address a_to ON d.to_address_uuid = a_to.uuid
+         LEFT JOIN address a_from ON d.from_address_uuid = a_from.uuid
+         LEFT JOIN address a_to ON d.to_address_uuid = a_to.uuid
          WHERE d.transport_days IS NOT NULL
              AND d.price IS NOT NULL
-         ORDER BY d.transport_days DESC;
-            """, nativeQuery = true)
-
-   public List<Object[]> deliveryPerformance();
+         ORDER BY d.transport_days DESC
+         """, nativeQuery = true)
+   List<Object[]> deliveryPerformance();
 
    @Query(value = """
          SELECT
@@ -143,7 +139,7 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              AVG(d.price) AS avg_cost,
              MIN(d.transport_days) AS fastest,
              MAX(d.transport_days) AS slowest
-         FROM dbo.shipping s
+         FROM shipping s
          JOIN port p_loading ON s.port_of_loading = p_loading.uuid
          JOIN port p_dest ON s.port_of_destination = p_dest.uuid
          LEFT JOIN delivery d ON s.uuid = d.shipping_uuid
@@ -151,10 +147,9 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              AND p_dest.city IS NOT NULL
              AND d.uuid IS NOT NULL
          GROUP BY p_loading.city, p_dest.city
-         ORDER BY shipment_count DESC;
-            """, nativeQuery = true)
-
-   public List<Object[]> portEfficiencyAnalysis();
+         ORDER BY shipment_count DESC
+         """, nativeQuery = true)
+   List<Object[]> portEfficiencyAnalysis();
 
    @Query(value = """
          SELECT
@@ -164,15 +159,15 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              AVG(d.transport_days) AS avg_days,
              AVG(d.price) AS avg_cost,
              SUM(d.price) AS total_cost
-         FROM dbo.delivery d
-         LEFT JOIN dbo.address a_from ON d.from_address_uuid = a_from.uuid
-         LEFT JOIN dbo.address a_to ON d.to_address_uuid = a_to.uuid
+         FROM delivery d
+         LEFT JOIN address a_from ON d.from_address_uuid = a_from.uuid
+         LEFT JOIN address a_to ON d.to_address_uuid = a_to.uuid
          WHERE a_from.country_code IS NOT NULL
              AND a_to.country_code IS NOT NULL
              AND d.price IS NOT NULL
          GROUP BY a_from.country_code, a_to.country_code
-         ORDER BY total_cost DESC;
-            """, nativeQuery = true)
+         ORDER BY total_cost DESC
+         """, nativeQuery = true)
+   List<Object[]> routeCostAnalysis();
 
-   public List<Object[]> routeCostAnalysis();
 }

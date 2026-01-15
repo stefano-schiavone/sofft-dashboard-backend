@@ -1,15 +1,15 @@
 package com.dashboard.SOFFT.Dashboard.repository;
 
 import com.dashboard.SOFFT.Dashboard.repository.entity.CustomerCompanyEntity;
-
 import java.util.List;
-
+import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface CustomerCompanyRepository extends JpaRepository<CustomerCompanyEntity, String> {
+public interface CustomerCompanyRepository extends JpaRepository<CustomerCompanyEntity, UUID> {
+
    @Query("SELECT cc FROM CustomerCompanyEntity cc LEFT JOIN cc.addresses a WHERE a.uuid IS NULL")
    List<CustomerCompanyEntity> findCompaniesWithoutAddress();
 
@@ -27,12 +27,12 @@ public interface CustomerCompanyRepository extends JpaRepository<CustomerCompany
          LEFT JOIN price_breakdown pb ON so.price_breakdown_uuid = pb.uuid
          WHERE so.created_at IS NOT NULL
          GROUP BY cc.name, cc.uuid
-         ORDER BY total_revenue DESC;
+         ORDER BY total_revenue DESC
          """, nativeQuery = true)
-   public List<Object[]> customerLifeTimeValue();
+   List<Object[]> customerLifeTimeValue();
 
    @Query(value = """
-         SELECT TOP 10
+         SELECT
          cc.name AS company_name,
          COUNT(DISTINCT so.uuid) AS total_offers,
          COUNT(DISTINCT soo.order_id) AS successful_orders,
@@ -46,9 +46,8 @@ public interface CustomerCompanyRepository extends JpaRepository<CustomerCompany
          LEFT JOIN price_breakdown pb ON so.price_breakdown_uuid = pb.uuid
          WHERE so.created_at IS NOT NULL
          GROUP BY cc.name, cc.uuid
-         ORDER BY total_revenue DESC;
-            """, nativeQuery = true)
-
-   public List<Object[]> topCustomersByRevenue();
-
+         ORDER BY total_revenue DESC
+         LIMIT 10
+         """, nativeQuery = true)
+   List<Object[]> topCustomersByRevenue();
 }

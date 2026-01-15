@@ -13,24 +13,22 @@ import org.springframework.stereotype.Service;
 @AllArgsConstructor
 public class AddressService implements IAddressService {
 
-  private final AddressRepository addressRepository;
-  private final AddressMapper addressMapper;
+   private final AddressRepository addressRepository;
+   private final AddressMapper addressMapper;
 
-  @Override
-  public List<Address> getAllAddresses() {
-    return addressMapper.toModel(addressRepository.findAll());
-  }
+   @Override
+   public List<Address> getAllAddresses() {
+      return addressMapper.toModel(addressRepository.findAll());
+   }
 
-  @Override
-  public List<String> getDistinctCountryCodes() {
-    return addressRepository.findDistinctCountryCodes();
-  }
+   @Override
+   public List<String> getDistinctCountryCodes() {
+      return addressRepository.findDistinctCountryCodes();
+   }
 
-  @Override
-  public Address getAddressById(UUID id) {
-    Address returnAddress =
-        addressMapper.toModel(addressRepository.findById(id.toString()).orElse(null));
-    return returnAddress;
-  }
+   @Override
+   public Address getAddressById(UUID id) {
+      Address returnAddress = addressMapper.toModel(addressRepository.findById(id).orElse(null));
+      return returnAddress;
+   }
 }
-

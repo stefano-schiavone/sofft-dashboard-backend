@@ -1,6 +1,5 @@
 package com.dashboard.SOFFT.Dashboard.repository;
 
-import com.dashboard.SOFFT.Dashboard.dto.CompanyMonthlyOffers;
 import com.dashboard.SOFFT.Dashboard.repository.entity.SalesOfferEntity;
 import com.dashboard.SOFFT.Dashboard.repository.projection.SalesOfferMapLocationProjection;
 import java.time.LocalDateTime;
@@ -13,79 +12,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UUID> {
-   @Query("SELECT s FROM SalesOfferEntity s WHERE s.expiresAt < CURRENT_DATE AND s.status = 1")
-   List<SalesOfferEntity> findExpiredSalesOffers();
-
-   @Query("SELECT s FROM SalesOfferEntity s WHERE s.status = 1 AND s.createdAt < :sevenDaysAgo")
-   List<SalesOfferEntity> findPendingSalesOffers(LocalDateTime sevenDaysAgo);
-
-   // expired active offers
-   @Query("SELECT s FROM SalesOfferEntity s WHERE s.expiresAt < CURRENT_TIMESTAMP AND s.status = 2")
-   List<SalesOfferEntity> findExpiredActiveOffers();
-
-   // missing prices
-   @Query("SELECT s FROM SalesOfferEntity s LEFT JOIN s.totalPriceExcludingVat p WHERE s.totalPriceExcludingVat IS NOT NULL AND p IS NULL")
-   List<SalesOfferEntity> findMissingPrices();
-
-   // Status Breakdown
-   @Query("SELECT o.status, COUNT(o) FROM SalesOfferEntity o GROUP BY o.status")
-   List<Object[]> getOfferStatusCounts();
-
-   // Conversion Funnel
-   @Query("SELECT COUNT(DISTINCT o.salesOffer.uuid) FROM SalesOfferOrderEntity o")
-   long countOffersWithOrders();
-
-   // Lead Time Distribution
-   @Query(value = """
-         SELECT EXTRACT(DAY FROM (updated_at - created_at))
-         FROM sales_offer
-         WHERE status = 3
-         """, nativeQuery = true)
-   List<Integer> getAcceptedOfferLeadTimes();
-
-   // Total Offers Created (All time)
-   @Query("SELECT COUNT(o) FROM SalesOfferEntity o")
-   long countTotalOffers();
-
-   // Total Active Offers (Draft + Sent)
-   // Assuming 1=Draft, 2=Sent
-   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.status IN (1, 2)")
-   long countActiveOffers();
-
-   // Total Completed Offers (Accepted + Expired)
-   // Assuming 3=Accepted, 4=Expired
-   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.status IN (3, 4)")
-   long countCompletedOffers();
-
-   // Total Offer Value
-   @Query("""
-         SELECT COALESCE(SUM(p.amount), 0)
-         FROM SalesOfferEntity o
-         JOIN o.totalPriceExcludingVat p
-         """)
-   Double sumTotalOfferValue();
-
-   // Stale Offers (Open & Older than X date)
-   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.status IN (1, 2) AND o.createdAt < :thresholdDate")
-   long countOpenOffersOlderThan(@Param("thresholdDate") LocalDateTime thresholdDate);
-
-   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.salesPerson.uuid = :salesmanId")
-   long countBySalesman(String salesmanId);
-
-   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.salesPerson.uuid = :salesmanId AND o.status = 1")
-   long countActiveBySalesman(String salesmanId);
-
-   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.salesPerson.uuid = :salesmanId AND o.expiresAt < CURRENT_TIMESTAMP")
-   long countExpiredBySalesman(String salesmanId);
-
-   @Query("""
-         SELECT AVG(p.amount)
-         FROM SalesOfferEntity o
-         JOIN o.totalPriceExcludingVat p
-         WHERE o.salesPerson.uuid = :salesmanId
-         """)
-   Double averageOfferPrice(String salesmanId);
-
    // Average Offer Value (C)
    @Query(value = """
           SELECT AVG(p.amount) AS average_offer_value_c
@@ -398,14 +324,6 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          @Param("vehicleTypesStr") String vehicleTypesStr,
          @Param("incotermsStr") String incotermsStr);
 
-   @Query("""
-         SELECT SUM(p.amount)
-         FROM SalesOfferEntity o
-         JOIN o.totalPriceExcludingVat p
-         WHERE o.salesPerson.uuid = :salesmanId
-         """)
-   Double totalRevenue(String salesmanId);
-
    // top country with most offers
    @Query(value = """
          SELECT a.country_code
@@ -417,42 +335,6 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          LIMIT 1
          """, nativeQuery = true)
    String findTopCountryWithMostOffers();
-
-   // offers per month (JPQL - OK on Postgres as long as dialect supports MONTH())
-   @Query("""
-         SELECT MONTH(o.createdAt), COUNT(o)
-         FROM SalesOfferEntity o
-         WHERE o.salesPerson.uuid = :salesmanId
-         GROUP BY MONTH(o.createdAt)
-         ORDER BY MONTH(o.createdAt)
-         """)
-   List<Object[]> offersPerMonth(String salesmanId);
-
-   @Query("""
-         SELECT c.name AS companyName, COUNT(o) AS offerCount
-         FROM SalesOfferEntity o
-         JOIN o.customerCompany c
-         JOIN c.addresses a
-         WHERE (:countryCode IS NULL OR a.countryCode = :countryCode)
-         GROUP BY c.name
-         ORDER BY offerCount DESC
-         """)
-   List<Object[]> countSalesOffersPerCompanyByCountry(@Param("countryCode") String countryCode);
-
-   @Query("""
-             SELECT new com.dashboard.SOFFT.Dashboard.dto.CompanyMonthlyOffers(
-                 o.customerCompany.name,
-                 YEAR(o.createdAt),
-                 MONTH(o.createdAt),
-                 COUNT(o)
-             )
-             FROM SalesOfferEntity o
-             JOIN o.customerCompany.addresses a
-             WHERE a.countryCode = :countryCode
-             GROUP BY o.customerCompany.name, YEAR(o.createdAt), MONTH(o.createdAt)
-             ORDER BY o.customerCompany.name, YEAR(o.createdAt), MONTH(o.createdAt)
-         """)
-   List<CompanyMonthlyOffers> countSalesOffersPerCompanyPerMonth(String countryCode);
 
    // top 5 salesmen by offers
    @Query(value = """
@@ -980,4 +862,89 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          @Param("vehicleTypesStr") String vehicleTypesStr,
          @Param("incotermsStr") String incotermsStr);
 
+   @Query("SELECT s FROM SalesOfferEntity s WHERE s.expiresAt < CURRENT_DATE AND s.status = 1")
+   List<SalesOfferEntity> findExpiredSalesOffers();
+
+   @Query("SELECT s FROM SalesOfferEntity s WHERE s.status = 1 AND s.createdAt < :sevenDaysAgo")
+   List<SalesOfferEntity> findPendingSalesOffers(@Param("sevenDaysAgo") LocalDateTime sevenDaysAgo);
+
+   @Query("SELECT s FROM SalesOfferEntity s WHERE s.expiresAt < CURRENT_TIMESTAMP AND s.status = 2")
+   List<SalesOfferEntity> findExpiredActiveOffers();
+
+   @Query("SELECT s FROM SalesOfferEntity s LEFT JOIN s.totalPriceExcludingVat p WHERE s.totalPriceExcludingVat IS NOT NULL AND p IS NULL")
+   List<SalesOfferEntity> findMissingPrices();
+
+   @Query("SELECT o.status, COUNT(o) FROM SalesOfferEntity o GROUP BY o.status")
+   List<Object[]> getOfferStatusCounts();
+
+   @Query("SELECT COUNT(DISTINCT o.salesOffer.uuid) FROM SalesOfferOrderEntity o")
+   long countOffersWithOrders();
+
+   @Query(value = "SELECT EXTRACT(DAY FROM (updated_at - created_at)) FROM sales_offer WHERE status = 3", nativeQuery = true)
+   List<Integer> getAcceptedOfferLeadTimes();
+
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o")
+   long countTotalOffers();
+
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.status IN (1, 2)")
+   long countActiveOffers();
+
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.status IN (3, 4)")
+   long countCompletedOffers();
+
+   @Query("SELECT COALESCE(SUM(p.amount), 0) FROM SalesOfferEntity o JOIN o.totalPriceExcludingVat p")
+   Double sumTotalOfferValue();
+
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.status IN (1, 2) AND o.createdAt < :thresholdDate")
+   long countOpenOffersOlderThan(@Param("thresholdDate") LocalDateTime thresholdDate);
+
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.salesPerson.uuid = :salesmanId")
+   long countBySalesman(@Param("salesmanId") String salesmanId);
+
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.salesPerson.uuid = :salesmanId AND o.status = 1")
+   long countActiveBySalesman(@Param("salesmanId") String salesmanId);
+
+   @Query("SELECT COUNT(o) FROM SalesOfferEntity o WHERE o.salesPerson.uuid = :salesmanId AND o.expiresAt < CURRENT_TIMESTAMP")
+   long countExpiredBySalesman(@Param("salesmanId") String salesmanId);
+
+   @Query("SELECT AVG(p.amount) FROM SalesOfferEntity o JOIN o.totalPriceExcludingVat p WHERE o.salesPerson.uuid = :salesmanId")
+   Double averageOfferPrice(@Param("salesmanId") String salesmanId);
+
+   @Query("SELECT SUM(p.amount) FROM SalesOfferEntity o JOIN o.totalPriceExcludingVat p WHERE o.salesPerson.uuid = :salesmanId")
+   Double totalRevenue(@Param("salesmanId") String salesmanId);
+
+   // ---- JPQL "offersPerMonth" - rewrite to native for Postgres: ----
+   @Query(value = """
+         SELECT EXTRACT(MONTH FROM o.created_at) AS month, COUNT(*) AS offers
+         FROM sales_offer o
+         WHERE o.sales_person_uuid = :salesmanId
+         GROUP BY EXTRACT(MONTH FROM o.created_at)
+         ORDER BY month
+         """, nativeQuery = true)
+   List<Object[]> offersPerMonth(@Param("salesmanId") String salesmanId);
+
+   // Grouped offers per company with country
+   @Query(value = """
+         SELECT c.name AS company_name, COUNT(so.uuid) AS offer_count
+         FROM sales_offer so
+         JOIN customer_company c ON so.customer_company_uuid = c.uuid
+         JOIN address a ON a.customer_company_uuid = c.uuid
+         WHERE (:countryCode IS NULL OR a.country_code = :countryCode)
+         GROUP BY c.name
+         ORDER BY offer_count DESC
+         """, nativeQuery = true)
+   List<Object[]> countSalesOffersPerCompanyByCountry(@Param("countryCode") String countryCode);
+
+   // CompanyMonthlyOffers (by year, month) as native query, then map in
+   // DTO-constructor in service layer if needed
+   @Query(value = """
+          SELECT c.name, EXTRACT(YEAR FROM so.created_at) as year, EXTRACT(MONTH FROM so.created_at) as month, COUNT(so.uuid) as offers
+          FROM sales_offer so
+          JOIN customer_company c ON so.customer_company_uuid = c.uuid
+          JOIN address a ON a.customer_company_uuid = c.uuid
+          WHERE a.country_code = :countryCode
+          GROUP BY c.name, year, month
+          ORDER BY c.name, year, month
+         """, nativeQuery = true)
+   List<Object[]> countSalesOffersPerCompanyPerMonth(@Param("countryCode") String countryCode);
 }
