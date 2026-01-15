@@ -115,7 +115,6 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          @Param("vehicleTypesStr") String vehicleTypesStr,
          @Param("incotermsStr") String incotermsStr);
 
-   // Top Vehicle Category (by value)
    @Query(value = """
           SELECT p.type
           FROM sales_offer so
@@ -960,7 +959,7 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
              JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
              WHERE (:startDate IS NULL OR so.created_at >= :startDate)
                AND (:endDate IS NULL OR so.created_at <= :endDate)
-               AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(
+               AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (
                  SELECT CAST(value AS uuid) FROM unnest(string_to_array(:salesPersonUuidsStr, ',')) AS value
                ))
                AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
