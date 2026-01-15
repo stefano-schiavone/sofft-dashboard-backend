@@ -330,6 +330,12 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          FROM sales_offer so
          JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
          JOIN address a ON a.customer_company_uuid = cc.uuid
+         WHERE (:startDate IS NULL OR so.created_at >= :startDate)
+           AND (:endDate IS NULL OR so.created_at <= :endDate)
+           AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (
+                 SELECT CAST(value AS uuid) FROM unnest(string_to_array(:salesPersonUuidsStr, ',')) AS value
+           ))
+           -- same for countryCodes, vehicleBrands, etc.
          GROUP BY a.country_code
          ORDER BY COUNT(so.uuid) DESC
          LIMIT 1
