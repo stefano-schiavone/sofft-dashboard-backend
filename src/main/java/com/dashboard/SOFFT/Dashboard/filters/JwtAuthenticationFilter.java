@@ -25,72 +25,73 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Slf4j
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
-    private final JwtService jwtService;
-    private final IUserManagmentService userManagmentService;
+   private final JwtService jwtService;
+   private final IUserManagmentService userManagmentService;
 
-    @Override
-protected void doFilterInternal(@NonNull HttpServletRequest request,
-        @NonNull HttpServletResponse response,
-        @NonNull FilterChain filterChain) throws ServletException, IOException {
+   @Override
+   protected void doFilterInternal(@NonNull HttpServletRequest request,
+         @NonNull HttpServletResponse response,
+         @NonNull FilterChain filterChain) throws ServletException, IOException {
 
-    try {
-        System.out.println("=== JWT FILTER START ===");
-        System.out.println("URI: " + request.getRequestURI());
-        
-        final String authHeader = request.getHeader("Authorization");
-        System.out.println("Auth Header: " + authHeader);
-        
-        final String jwt;
-        final String userEmail;
-        
-        if (StringUtils.isEmpty(authHeader) || !StringUtils.startsWith(authHeader, "Bearer ")) {
+      try {
+         System.out.println("=== JWT FILTER START ===");
+         System.out.println("URI: " + request.getRequestURI());
+
+         final String authHeader = request.getHeader("Authorization");
+         System.out.println("Auth Header: " + authHeader);
+
+         final String jwt;
+         final String userEmail;
+
+         if (StringUtils.isEmpty(authHeader) || !StringUtils.startsWith(authHeader, "Bearer ")) {
             System.out.println("No Bearer token found");
             filterChain.doFilter(request, response);
             return;
-        }
-        
-        jwt = authHeader.substring(7);
-        System.out.println("JWT extracted: " + jwt.substring(0, 20) + "...");
-        
-        userEmail = jwtService.extractUserName(jwt);
-        System.out.println("Email extracted: " + userEmail);
-        
-        if (StringUtils.isNotEmpty(userEmail) && SecurityContextHolder.getContext().getAuthentication() == null) {
+         }
+
+         jwt = authHeader.substring(7);
+         System.out.println("JWT extracted: " + jwt.substring(0, 20) + "...");
+
+         userEmail = jwtService.extractUserName(jwt);
+         System.out.println("Email extracted: " + userEmail);
+
+         if (StringUtils.isNotEmpty(userEmail) && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = userManagmentService.userDetailsService().loadUserByUsername(userEmail);
             System.out.println("User loaded: " + userDetails.getUsername());
             System.out.println("User authorities: " + userDetails.getAuthorities());
-            
+
             boolean isValid = jwtService.isTokenValid(jwt, userDetails);
             System.out.println("Token valid: " + isValid);
-            
-            if (isValid) {
-                SecurityContext context = SecurityContextHolder.createEmptyContext();
-                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        userDetails, null, userDetails.getAuthorities());
-                
-                System.out.println("AuthToken created with authorities: " + authToken.getAuthorities());
-                
-                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                context.setAuthentication(authToken);
-                SecurityContextHolder.setContext(context);
-                
-                System.out.println("✅ Authentication SET successfully");
-            } else {
-                System.out.println("❌ Token validation FAILED");
-            }
-        } else {
-            System.out.println("Email empty or authentication already set");
-        }
-        
-        System.out.println("=== JWT FILTER END ===\n");
-        
-    } catch (Exception e) {
-        System.err.println("❌ JWT FILTER EXCEPTION: " + e.getMessage());
-        e.printStackTrace();
-    }
-    
-    filterChain.doFilter(request, response);
-}
 
+            if (isValid) {
+               SecurityContext context = SecurityContextHolder.createEmptyContext();
+               UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                     userDetails, null, userDetails.getAuthorities());
+
+               System.out.println("AuthToken created with authorities: " + authToken.getAuthorities());
+
+               authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+               context.setAuthentication(authToken);
+               SecurityContextHolder.setContext(context);
+
+               System.out.println("✅ Authentication SET successfully");
+            } else {
+               System.out.println("❌ Token validation FAILED");
+            }
+         } else {
+            System.out.println("Email empty or authentication already set");
+         }
+
+         System.out.println("=== JWT FILTER END ===\n");
+
+      } catch (Exception e) {
+         log.error("❌ JWT FILTER EXCEPTION: {} | URI: {}", e.getMessage(), request.getRequestURI(), e);
+         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+         response.getWriter().write("JWT ERROR: " + e.getMessage());
+         return;
+      }
+
+      filterChain.doFilter(request, response);
+   }
 
 }
