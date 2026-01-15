@@ -939,10 +939,10 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
              JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
              WHERE (:startDate IS NULL OR so.created_at >= :startDate)
                AND (:endDate IS NULL OR so.created_at <= :endDate)
-               AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (
+               AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid::uuid IN (
                  SELECT CAST(value AS uuid) FROM unnest(string_to_array(:salesPersonUuidsStr, ',')) AS value
                ))
-               AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
+               AND (:countryCodesStr IS NULL OR so.customer_company_uuid::uuid IN (
                  SELECT cc.uuid
                  FROM customer_company cc
                  JOIN address a ON a.customer_company_uuid = cc.uuid
@@ -950,7 +950,7 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
                      SELECT value FROM unnest(string_to_array(:countryCodesStr, ',')) AS value
                  )
                ))
-               AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
+               AND (:vehicleBrandsStr IS NULL OR so.uuid::uuid IN (
                  SELECT sol.sales_offer_uuid
                  FROM sales_offer_line sol
                  JOIN product pr ON pr.uuid = sol.product_uuid
@@ -958,7 +958,7 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
                      SELECT value FROM unnest(string_to_array(:vehicleBrandsStr, ',')) AS value
                  )
                ))
-               AND (:vehicleTypesStr IS NULL OR so.uuid IN (
+               AND (:vehicleTypesStr IS NULL OR so.uuid::uuid IN (
                  SELECT sol.sales_offer_uuid
                  FROM sales_offer_line sol
                  JOIN product pr ON pr.uuid = sol.product_uuid
@@ -966,7 +966,7 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
                      SELECT value FROM unnest(string_to_array(:vehicleTypesStr, ',')) AS value
                  )
                ))
-               AND (:incotermsStr IS NULL OR so.uuid IN (
+               AND (:incotermsStr IS NULL OR so.uuid::uuid IN (
                  SELECT sol.sales_offer_uuid
                  FROM sales_offer_line sol
                  JOIN delivery d ON d.uuid = sol.delivery_uuid

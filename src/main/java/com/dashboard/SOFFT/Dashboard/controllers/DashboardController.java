@@ -61,15 +61,18 @@ public class DashboardController {
       String vehicleTypesStr = joinOrNull(vehicleTypes);
       String incotermsStr = joinOrNull(incoterms);
 
-      return ResponseEntity.ok(
-            dashboardService.getKPIsDashboardData(
-                  startDate,
-                  endDate,
-                  salesPersonUuidsStr,
-                  countryCodesStr,
-                  vehicleBrandsStr,
-                  vehicleTypesStr,
-                  incotermsStr));
+      KPIsDashboardData kpis = dashboardService.getKPIsDashboardData(
+            startDate,
+            endDate,
+            salesPersonUuidsStr,
+            countryCodesStr,
+            vehicleBrandsStr,
+            vehicleTypesStr,
+            incotermsStr);
+
+      System.out.println("KPI in Contoller: " + kpis);
+
+      return ResponseEntity.ok(kpis);
    }
 
    private String joinOrNull(List<String> list) {

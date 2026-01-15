@@ -188,7 +188,7 @@ public class DashboardService {
       List<OffersValueOverTimeDTO> offersValueOverTime = getOffersValueOverTime(
             startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms);
 
-      return new KPIsDashboardData(
+      KPIsDashboardData kpis = new KPIsDashboardData(
             topSalesPerson,
             topCountryByOffers,
             offersCreated,
@@ -198,6 +198,9 @@ public class DashboardService {
             offersPerSalesman,
             offersPerCountry,
             offersValueOverTime);
+      System.out.println("KPI in Service: " + kpis);
+
+      return kpis;
    }
 
    // Helper to convert country code into country
