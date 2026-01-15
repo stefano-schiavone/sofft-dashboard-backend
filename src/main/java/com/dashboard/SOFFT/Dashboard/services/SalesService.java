@@ -6,8 +6,8 @@ import com.dashboard.SOFFT.Dashboard.repository.AddressRepository;
 import com.dashboard.SOFFT.Dashboard.repository.SalesOfferRepository;
 import com.dashboard.SOFFT.Dashboard.repository.SalesPersonRepository;
 import com.dashboard.SOFFT.Dashboard.repository.entity.AddressEntity;
-import com.dashboard.SOFFT.Dashboard.repository.entity.SalesOfferEntity;
 import com.dashboard.SOFFT.Dashboard.repository.mapper.SalesPersonMapper;
+import com.dashboard.SOFFT.Dashboard.repository.projection.SalesOfferMapLocationProjection;
 import com.dashboard.SOFFT.Dashboard.services.interfaces.ISalesService;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -45,51 +45,33 @@ public class SalesService implements ISalesService {
    @Override
    public List<SalesOfferMapLocationDto> findAllSalesOfferLocations(String countryIso, LocalDateTime startDate,
          LocalDateTime endDate) {
-      // Use the JPQL method which respects date filters
-      List<SalesOfferEntity> offers = salesOfferRepository.findOffersWithAddressByCountryAndDate(countryIso, startDate,
-            endDate);
+      List<SalesOfferMapLocationProjection> projections = salesOfferRepository.findAllSalesOfferMapLocations(countryIso,
+            startDate, endDate);
 
       List<SalesOfferMapLocationDto> result = new ArrayList<>();
       int missingCoordsCount = 0;
       int markedForAsyncCount = 0;
 
-      for (SalesOfferEntity so : offers) {
+      for (SalesOfferMapLocationProjection proj : projections) {
          SalesOfferMapLocationDto dto = new SalesOfferMapLocationDto();
-         dto.setSalesOfferUuid(so.getUuid());
-         dto.setCustomerCompanyName(so.getCustomerCompany() != null ? so.getCustomerCompany().getName() : null);
+         dto.setSalesOfferUuid(proj.getSalesOfferUuid());
+         dto.setCustomerCompanyName(proj.getCustomerCompanyName());
+         dto.setAddressUuid(proj.getAddressUuid());
+         dto.setAddressCountryCode(proj.getAddressCountryCode());
+         dto.setAddressCity(proj.getAddressCity());
+         dto.setAddressStreet(proj.getAddressStreet());
+         dto.setAddressZipCode(proj.getAddressZipCode());
+         dto.setAddressLatitude(proj.getAddressLatitude());
+         dto.setAddressLongitude(proj.getAddressLongitude());
 
-         // Choose first address (if a company has multiple addresses you may want a
-         // different strategy)
-         var addresses = (so.getCustomerCompany() != null) ? so.getCustomerCompany().getAddresses() : null;
-         AddressEntity chosen = null;
-         if (addresses != null && !addresses.isEmpty()) {
-            chosen = addresses.iterator().next(); // first address
-         }
-
-         if (chosen != null) {
-            dto.setAddressUuid(chosen.getUuid());
-            dto.setAddressCountryCode(chosen.getCountryCode());
-            dto.setAddressCity(chosen.getCity());
-            dto.setAddressStreet(chosen.getStreet());
-            dto.setAddressZipCode(chosen.getZipCode());
-            dto.setAddressLatitude(chosen.getLatitude().doubleValue());
-            dto.setAddressLongitude(chosen.getLongitude().doubleValue());
-         } else {
-            dto.setAddressUuid(null);
-         }
-
+         // Mark for async if missing coords, as before
          if (dto.getAddressLatitude() == null || dto.getAddressLongitude() == null) {
             missingCoordsCount++;
-
-            // Mark the corresponding address entity for async geocoding (if an address uuid
-            // exists)
             if (dto.getAddressUuid() != null) {
                try {
                   Optional<AddressEntity> aeOpt = addressRepository.findById(UUID.fromString(dto.getAddressUuid()));
                   if (aeOpt.isPresent()) {
                      AddressEntity ae = aeOpt.get();
-
-                     // Only change if geocodeStatus isn't already IN_PROGRESS
                      if (!"IN_PROGRESS".equals(ae.getGeocodeStatus())) {
                         ae.setGeocodeStatus("IN_PROGRESS");
                         addressRepository.saveAndFlush(ae);
@@ -113,7 +95,7 @@ public class SalesService implements ISalesService {
          result.add(dto);
       }
 
-      log.info("SalesService: returned offers={}, missingCoords={}, markedForAsync={}", offers.size(),
+      log.info("SalesService: returned offers={}, missingCoords={}, markedForAsync={}", projections.size(),
             missingCoordsCount, markedForAsyncCount);
 
       return result;
