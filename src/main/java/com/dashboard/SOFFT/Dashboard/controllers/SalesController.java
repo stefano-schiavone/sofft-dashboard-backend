@@ -19,7 +19,7 @@ public class SalesController {
    private final ISalesService salesService;
 
    @GetMapping("/top-seller")
-   @PreAuthorize("hasRole('ROLE_USER')")
+   @PreAuthorize("hasAuthority('ROLE_USER')")
    public ResponseEntity<SalesPerson> getTopSeller() {
       SalesPerson returnSeller = salesService.findTopSalesPerson();
       return ResponseEntity.ok(returnSeller);
@@ -35,7 +35,7 @@ public class SalesController {
     * /sales/locations?country=DEU&startDate=2025-10-01T00:00:00&endDate=2025-11-01T00:00:00
     */
    @GetMapping("/locations")
-   @PreAuthorize("hasRole('ROLE_USER')")
+   @PreAuthorize("hasAuthority('ROLE_USER')")
    public ResponseEntity<List<SalesOfferMapLocationDto>> getSalesOfferLocations(
          @RequestParam(value = "country", required = false) String countryIso,
          @RequestParam(value = "startDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
@@ -58,7 +58,7 @@ public class SalesController {
     * /sales/numbers?startDate=2025-10-01T00:00:00&endDate=2025-11-01T00:00:00
     */
    @GetMapping("/numbers")
-   @PreAuthorize("hasRole('ROLE_USER')")
+   @PreAuthorize("hasAuthority('ROLE_USER')")
    public ResponseEntity<HashMap<String, Integer>> getSalesOfferNumbers(
          @RequestParam(value = "startDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
          @RequestParam(value = "endDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
