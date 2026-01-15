@@ -5,22 +5,22 @@ import java.util.UUID;
 import lombok.*;
 
 @Entity
-@Table(name = "users")
+@Table(name = "users", schema = "dbo")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserEntity {
-  @Id
-  @GeneratedValue(strategy = GenerationType.AUTO)
-  private UUID id;
+   @Id
+   @GeneratedValue(strategy = GenerationType.AUTO)
+   private UUID id;
 
-  @Column(name = "full_name", nullable = false)
-  private String fullName;
+   @Column(name = "full_name", nullable = false)
+   private String fullName;
 
-  @Column(name = "email", nullable = false, unique = true, length = 50)
-  private String email;
+   @Column(name = "email", nullable = false, unique = true, length = 50)
+   private String email;
 
-  @Column(name = "password", nullable = false)
-  private String password;
+   @Column(name = "password", nullable = false)
+   private String password;
 }

@@ -6,22 +6,22 @@ import java.util.UUID;
 import lombok.*;
 
 @Entity
-@Table(name = "sales_offer_orders")
+@Table(name = "sales_offer_orders", schema = "dbo")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class SalesOfferOrderEntity {
 
-  @Id
-  
-  @Column(name = "order_id", nullable = false, unique = true, updatable = false)
-  private String orderId = UUID.randomUUID().toString();
+   @Id
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "salesOffer_uuid", referencedColumnName = "uuid", nullable = false)
-  private SalesOfferEntity salesOffer;
+   @Column(name = "order_id", nullable = false, unique = true, updatable = false)
+   private String orderId = UUID.randomUUID().toString();
 
-  @Column(name = "createdAt")
-  private LocalDateTime createdAt;
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "salesOffer_uuid", referencedColumnName = "uuid", nullable = false)
+   private SalesOfferEntity salesOffer;
+
+   @Column(name = "createdAt")
+   private LocalDateTime createdAt;
 }

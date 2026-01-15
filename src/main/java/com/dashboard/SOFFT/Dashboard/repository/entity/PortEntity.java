@@ -5,26 +5,26 @@ import java.util.UUID;
 import lombok.*;
 
 @Entity
-@Table(name = "port")
+@Table(name = "port", schema = "dbo")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class PortEntity {
 
-  @Id
-  @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-  private String uuid = UUID.randomUUID().toString();
+   @Id
+   @Column(name = "uuid", nullable = false, unique = true, updatable = false)
+   private String uuid = UUID.randomUUID().toString();
 
-  @Column(name = "countryCode", length = 10)
-  private String countryCode;
+   @Column(name = "countryCode", length = 10)
+   private String countryCode;
 
-  @Column(name = "city", length = 50)
-  private String city;
+   @Column(name = "city", length = 50)
+   private String city;
 
-  @Column(name = "street", length = 70)
-  private String street;
+   @Column(name = "street", length = 70)
+   private String street;
 
-  @Column(name = "zipCode", length = 10)
-  private String zipCode;
+   @Column(name = "zipCode", length = 10)
+   private String zipCode;
 }

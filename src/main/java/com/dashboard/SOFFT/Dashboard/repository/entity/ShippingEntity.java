@@ -5,24 +5,24 @@ import java.util.UUID;
 import lombok.*;
 
 @Entity
-@Table(name = "shipping")
+@Table(name = "shipping", schema = "dbo")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class ShippingEntity {
 
-  @Id
-  @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-  private String uuid = UUID.randomUUID().toString();
+   @Id
+   @Column(name = "uuid", nullable = false, unique = true, updatable = false)
+   private String uuid = UUID.randomUUID().toString();
 
-  // Port of Loading
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "portOfLoading", referencedColumnName = "uuid", nullable = false)
-  private PortEntity portOfLoading;
+   // Port of Loading
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "portOfLoading", referencedColumnName = "uuid", nullable = false)
+   private PortEntity portOfLoading;
 
-  // Port of Destination
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "portOfDestination", referencedColumnName = "uuid", nullable = false)
-  private PortEntity portOfDestination;
+   // Port of Destination
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "portOfDestination", referencedColumnName = "uuid", nullable = false)
+   private PortEntity portOfDestination;
 }

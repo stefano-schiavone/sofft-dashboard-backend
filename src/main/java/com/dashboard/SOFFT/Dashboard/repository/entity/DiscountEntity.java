@@ -6,16 +6,16 @@ import lombok.*;
 
 @Entity
 @Data
-@Table(name = "discount")
+@Table(name = "discount", schema = "dbo")
 @NoArgsConstructor
 @AllArgsConstructor
 public class DiscountEntity {
 
-  @Id
-  @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-  private String uuid = UUID.randomUUID().toString();
+   @Id
+   @Column(name = "uuid", nullable = false, unique = true, updatable = false)
+   private String uuid = UUID.randomUUID().toString();
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "price_uuid", referencedColumnName = "uuid")
-  private PriceEntity price;
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "price_uuid", referencedColumnName = "uuid")
+   private PriceEntity price;
 }

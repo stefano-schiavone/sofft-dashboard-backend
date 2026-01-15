@@ -7,32 +7,32 @@ import java.util.UUID;
 import lombok.*;
 
 @Entity
-@Table(name = "customer_company")
+@Table(name = "customer_company", schema = "dbo")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class CustomerCompanyEntity {
 
-  @Id
-  @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-  private String uuid = UUID.randomUUID().toString();
+   @Id
+   @Column(name = "uuid", nullable = false, unique = true, updatable = false)
+   private String uuid = UUID.randomUUID().toString();
 
-  @Column(name = "name", nullable = false, length = 60)
-  private String name;
+   @Column(name = "name", nullable = false, length = 60)
+   private String name;
 
-  @Column(name = "vatNumber", length = 50)
-  private String vatNumber;
+   @Column(name = "vatNumber", length = 50)
+   private String vatNumber;
 
-  @Column(name = "companyContactId")
-  private Integer companyContactId;
+   @Column(name = "companyContactId")
+   private Integer companyContactId;
 
-  // One CustomerCompany can have many Addresses
-  @OneToMany(mappedBy = "customerCompany", fetch = FetchType.LAZY)
-  private List<AddressEntity> addresses = new ArrayList<>();
+   // One CustomerCompany can have many Addresses
+   @OneToMany(mappedBy = "customerCompany", fetch = FetchType.LAZY)
+   private List<AddressEntity> addresses = new ArrayList<>();
 
-  // FIXED: One CustomerCompany can have many Persons
-  @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-  @JoinColumn(name = "company_uuid") // This column will be added to person table
-  private List<PersonEntity> persons = new ArrayList<>();
+   // FIXED: One CustomerCompany can have many Persons
+   @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+   @JoinColumn(name = "company_uuid") // This column will be added to person table
+   private List<PersonEntity> persons = new ArrayList<>();
 }

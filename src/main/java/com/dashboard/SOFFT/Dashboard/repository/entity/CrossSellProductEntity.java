@@ -5,32 +5,32 @@ import java.util.UUID;
 import lombok.*;
 
 @Entity
-@Table(name = "cross_sell_products")
+@Table(name = "cross_sell_products", schema = "dbo")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class CrossSellProductEntity {
 
-  @Id
-  @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-  private String uuid = UUID.randomUUID().toString();
+   @Id
+   @Column(name = "uuid", nullable = false, unique = true, updatable = false)
+   private String uuid = UUID.randomUUID().toString();
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "originalPrice_uuid", referencedColumnName = "uuid")
-  private PriceEntity originalPrice;
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "originalPrice_uuid", referencedColumnName = "uuid")
+   private PriceEntity originalPrice;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "price_uuid", referencedColumnName = "uuid")
-  private PriceEntity price;
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "price_uuid", referencedColumnName = "uuid")
+   private PriceEntity price;
 
-  @Column(name = "label", length = 250)
-  private String label;
+   @Column(name = "label", length = 250)
+   private String label;
 
-  @Column(name = "type", length = 50)
-  private String type; // document/service/product/other
+   @Column(name = "type", length = 50)
+   private String type; // document/service/product/other
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "salesOfferLine_uuid", referencedColumnName = "uuid")
-  private SalesOfferLineEntity salesOfferLine;
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "salesOfferLine_uuid", referencedColumnName = "uuid")
+   private SalesOfferLineEntity salesOfferLine;
 }

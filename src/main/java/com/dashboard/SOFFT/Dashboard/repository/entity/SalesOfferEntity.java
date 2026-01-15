@@ -7,66 +7,62 @@ import java.util.*;
 import lombok.*;
 
 @Entity
-@Table(name = "sales_offer")
+@Table(name = "sales_offer", schema = "dbo")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class SalesOfferEntity {
 
-  @Id
-  @Column(name = "uuid", nullable = false, unique = true, updatable = false)
-  private String uuid = UUID.randomUUID().toString();
+   @Id
+   @Column(name = "uuid", nullable = false, unique = true, updatable = false)
+   private String uuid = UUID.randomUUID().toString();
 
-  @Column(name = "ticketId")
-  private Integer ticketId;
+   @Column(name = "ticketId")
+   private Integer ticketId;
 
-  @Column(name = "referenceId", length = 30)
-  private String referenceId;
+   @Column(name = "referenceId", length = 30)
+   private String referenceId;
 
-  @Column(name = "status")
-  private Integer status;
+   @Column(name = "status")
+   private Integer status;
 
-  @Column(name = "expiresAt")
-  private LocalDateTime expiresAt;
+   @Column(name = "expiresAt")
+   private LocalDateTime expiresAt;
 
-  @Column(name = "currency", length = 10)
-  private String currency;
+   @Column(name = "currency", length = 10)
+   private String currency;
 
-  @Column(name = "exchangeRate", precision = 18, scale = 6)
-  private BigDecimal exchangeRate;
+   @Column(name = "exchangeRate", precision = 18, scale = 6)
+   private BigDecimal exchangeRate;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "discount_uuid", referencedColumnName = "uuid")
-  private DiscountEntity discount;
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "discount_uuid", referencedColumnName = "uuid")
+   private DiscountEntity discount;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "customerCompany_uuid", referencedColumnName = "uuid")
-  private CustomerCompanyEntity customerCompany;
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "customerCompany_uuid", referencedColumnName = "uuid")
+   private CustomerCompanyEntity customerCompany;
 
-  // One SalesOffer has many SalesOfferLines - inverse side
-  @OneToMany(
-      mappedBy = "salesOffer",
-      cascade = CascadeType.ALL,
-      orphanRemoval = true,
-      fetch = FetchType.LAZY)
-  private List<SalesOfferLineEntity> salesOfferLines = new ArrayList<>();
+   // One SalesOffer has many SalesOfferLines - inverse side
+   @OneToMany(mappedBy = "salesOffer", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+   private List<SalesOfferLineEntity> salesOfferLines = new ArrayList<>();
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "salesPerson_uuid", referencedColumnName = "uuid")
-  private SalesPersonEntity salesPerson;
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "salesPerson_uuid", referencedColumnName = "uuid")
+   private SalesPersonEntity salesPerson;
 
-  @Column(name = "createdAt")
-  private LocalDateTime createdAt;
+   @Column(name = "createdAt")
+   private LocalDateTime createdAt;
 
-  @Column(name = "updatedAt")
-  private LocalDateTime updatedAt;
+   @Column(name = "updatedAt")
+   private LocalDateTime updatedAt;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "totalPriceExcludingVat_uuid", referencedColumnName = "uuid")
-  private PriceEntity totalPriceExcludingVat;
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "totalPriceExcludingVat_uuid", referencedColumnName = "uuid")
+   private PriceEntity totalPriceExcludingVat;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "priceBreakdown_uuid", referencedColumnName = "uuid")
-  private PriceBreakdownEntity priceBreakdown;
+   @ManyToOne(fetch = FetchType.LAZY)
+   @JoinColumn(name = "priceBreakdown_uuid", referencedColumnName = "uuid")
+   private PriceBreakdownEntity priceBreakdown;
 }

@@ -20,33 +20,33 @@ import lombok.NoArgsConstructor;
 @Data
 @Entity
 @Builder
-@Table(name = "message")
+@Table(name = "message", schema = "dbo")
 @NoArgsConstructor
 @AllArgsConstructor
 public class MessageEntity {
 
-    @Id
-    @Builder.Default
-    @Column(name = "uuid", nullable = false)
-    private String id = UUID.randomUUID().toString();
+   @Id
+   @Builder.Default
+   @Column(name = "uuid", nullable = false)
+   private String id = UUID.randomUUID().toString();
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private SenderType sender;
+   @Enumerated(EnumType.STRING)
+   @Column(nullable = false)
+   private SenderType sender;
 
-    @Column(name = "username")
-    private String username;
+   @Column(name = "username")
+   private String username;
 
-    @Column(name = "content", nullable = false, length = 4000)
-    private String content;
+   @Column(name = "content", nullable = false, length = 4000)
+   private String content;
 
-    @Column(name = "date", nullable = false)
-    private LocalDateTime date;
+   @Column(name = "date", nullable = false)
+   private LocalDateTime date;
 
-    @PrePersist
-    public void setTime(){
-        if (this.date == null){
-            this.date = LocalDateTime.now();
-        }
-    }
+   @PrePersist
+   public void setTime() {
+      if (this.date == null) {
+         this.date = LocalDateTime.now();
+      }
+   }
 }
