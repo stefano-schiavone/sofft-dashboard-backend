@@ -21,7 +21,7 @@ public class SalesPersonEntity {
    @Column(name = "email", length = 100)
    private String email;
 
-   @Column(name = "phoneNumber", length = 20)
+   @Column(name = "phone_number", length = 20)
    private String phoneNumber;
 
    @Column(name = "type")

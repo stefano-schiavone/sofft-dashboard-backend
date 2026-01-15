@@ -24,18 +24,18 @@ public class SellerEntity {
    private AddressEntity address;
 
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "salesPerson_uuid", referencedColumnName = "uuid")
+   @JoinColumn(name = "sales_person_uuid", referencedColumnName = "uuid")
    private SalesPersonEntity salesPerson;
 
-   @Column(name = "companyName", length = 30)
+   @Column(name = "company_name", length = 30)
    private String companyName;
 
    @Column(name = "depot_id")
    private Integer depotId;
 
-   @Column(name = "depositPercent")
+   @Column(name = "deposit_percent")
    private Integer depositPercent;
 
-   @Column(name = "depositMinimumAmount")
+   @Column(name = "deposit_minimum_amount")
    private Integer depositMinimumAmount;
 }

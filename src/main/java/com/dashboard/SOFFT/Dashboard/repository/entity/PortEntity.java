@@ -16,7 +16,7 @@ public class PortEntity {
    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
    private String uuid = UUID.randomUUID().toString();
 
-   @Column(name = "countryCode", length = 10)
+   @Column(name = "country_code", length = 10)
    private String countryCode;
 
    @Column(name = "city", length = 50)
@@ -25,6 +25,6 @@ public class PortEntity {
    @Column(name = "street", length = 70)
    private String street;
 
-   @Column(name = "zipCode", length = 10)
+   @Column(name = "zip_code", length = 10)
    private String zipCode;
 }

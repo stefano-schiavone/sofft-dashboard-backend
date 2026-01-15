@@ -18,22 +18,22 @@ public class SalesOfferEntity {
    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
    private String uuid = UUID.randomUUID().toString();
 
-   @Column(name = "ticketId")
+   @Column(name = "ticket_id")
    private Integer ticketId;
 
-   @Column(name = "referenceId", length = 30)
+   @Column(name = "reference_id", length = 30)
    private String referenceId;
 
    @Column(name = "status")
    private Integer status;
 
-   @Column(name = "expiresAt")
+   @Column(name = "expires_at")
    private LocalDateTime expiresAt;
 
    @Column(name = "currency", length = 10)
    private String currency;
 
-   @Column(name = "exchangeRate", precision = 18, scale = 6)
+   @Column(name = "exchange_rate", precision = 18, scale = 6)
    private BigDecimal exchangeRate;
 
    @ManyToOne(fetch = FetchType.LAZY)
@@ -52,10 +52,10 @@ public class SalesOfferEntity {
    @JoinColumn(name = "salesPerson_uuid", referencedColumnName = "uuid")
    private SalesPersonEntity salesPerson;
 
-   @Column(name = "createdAt")
+   @Column(name = "created_at")
    private LocalDateTime createdAt;
 
-   @Column(name = "updatedAt")
+   @Column(name = "updated_at")
    private LocalDateTime updatedAt;
 
    @ManyToOne(fetch = FetchType.LAZY)

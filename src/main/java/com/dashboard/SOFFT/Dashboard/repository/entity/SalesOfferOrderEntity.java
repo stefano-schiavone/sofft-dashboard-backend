@@ -19,9 +19,9 @@ public class SalesOfferOrderEntity {
    private String orderId = UUID.randomUUID().toString();
 
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "salesOffer_uuid", referencedColumnName = "uuid", nullable = false)
+   @JoinColumn(name = "sales_offer_uuid", referencedColumnName = "uuid", nullable = false)
    private SalesOfferEntity salesOffer;
 
-   @Column(name = "createdAt")
+   @Column(name = "created_at")
    private LocalDateTime createdAt;
 }

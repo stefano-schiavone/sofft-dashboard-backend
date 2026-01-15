@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
 public interface AddressRepository extends JpaRepository<AddressEntity, String> {
    @Query(value = """
          SELECT DISTINCT country_code
-         FROM address
+         FROM dbo.address
          WHERE country_code IS NOT NULL
            AND LTRIM(RTRIM(country_code)) <> ''
          """, nativeQuery = true)
@@ -24,7 +24,7 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
 
    @Query(value = """
          SELECT uuid
-         FROM address
+         FROM dbo.address
          WHERE geocode_status IN ('PENDING', 'IN_PROGRESS', 'FAILED')
          FOR UPDATE SKIP LOCKED
          """, nativeQuery = true)
@@ -33,7 +33,7 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
    @Modifying
    @Transactional
    @Query(value = """
-         UPDATE address
+         UPDATE dbo.address
          SET geocode_status = 'FAILED'
          WHERE uuid = :uuid
          """, nativeQuery = true)
@@ -42,7 +42,7 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
    @Modifying
    @Transactional
    @Query(value = """
-         UPDATE address
+         UPDATE dbo.address
          SET geocode_status = 'IN_PROGRESS'
          WHERE uuid = :uuid
          """, nativeQuery = true)
@@ -51,7 +51,7 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
    @Modifying
    @Transactional
    @Query(value = """
-         UPDATE address
+         UPDATE dbo.address
          SET latitude = :lat,
              longitude = :lon,
              geocode_status = 'SUCCESS'
@@ -62,7 +62,7 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
    @Modifying
    @Transactional
    @Query(value = """
-         UPDATE address
+         UPDATE dbo.address
          SET geocode_status = 'PENDING'
          WHERE uuid = :uuid
          """, nativeQuery = true)
@@ -76,7 +76,7 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              COUNT(DISTINCT so.uuid) AS number_of_offers,
              SUM(pb.items_total) AS total_revenue,
              ROUND(AVG(pb.items_total), 2) AS avg_revenue_per_offer
-         FROM address a
+         FROM dbo.address a
          LEFT JOIN customer_company cc ON a.customer_company_uuid = cc.uuid
          LEFT JOIN sales_offer so ON cc.uuid = so.customer_company_uuid
          LEFT JOIN price_breakdown pb ON so.price_breakdown_uuid = pb.uuid
@@ -98,7 +98,7 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              COUNT(DISTINCT so.uuid) AS number_of_offers,
              SUM(pb.items_total) AS total_revenue,
              ROUND(AVG(pb.items_total), 2) AS avg_revenue_per_offer
-         FROM address a
+         FROM dbo.address a
          LEFT JOIN customer_company cc ON a.customer_company_uuid = cc.uuid
          LEFT JOIN sales_offer so ON cc.uuid = so.customer_company_uuid
          LEFT JOIN price_breakdown pb ON so.price_breakdown_uuid = pb.uuid
@@ -122,11 +122,11 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              a_from.country_code AS origin_country,
              a_to.country_code AS destination_country
          FROM delivery d
-         LEFT JOIN shipping s ON d.shipping_uuid = s.uuid
+         LEFT JOIN dbo.shipping s ON d.shipping_uuid = s.uuid
          LEFT JOIN port p_loading ON s.port_of_loading = p_loading.uuid
          LEFT JOIN port p_dest ON s.port_of_destination = p_dest.uuid
-         LEFT JOIN address a_from ON d.from_address_uuid = a_from.uuid
-         LEFT JOIN address a_to ON d.to_address_uuid = a_to.uuid
+         LEFT JOIN dbo.address a_from ON d.from_address_uuid = a_from.uuid
+         LEFT JOIN dbo.address a_to ON d.to_address_uuid = a_to.uuid
          WHERE d.transport_days IS NOT NULL
              AND d.price IS NOT NULL
          ORDER BY d.transport_days DESC;
@@ -143,7 +143,7 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              AVG(d.price) AS avg_cost,
              MIN(d.transport_days) AS fastest,
              MAX(d.transport_days) AS slowest
-         FROM shipping s
+         FROM dbo.shipping s
          JOIN port p_loading ON s.port_of_loading = p_loading.uuid
          JOIN port p_dest ON s.port_of_destination = p_dest.uuid
          LEFT JOIN delivery d ON s.uuid = d.shipping_uuid
@@ -164,9 +164,9 @@ public interface AddressRepository extends JpaRepository<AddressEntity, String> 
              AVG(d.transport_days) AS avg_days,
              AVG(d.price) AS avg_cost,
              SUM(d.price) AS total_cost
-         FROM delivery d
-         LEFT JOIN address a_from ON d.from_address_uuid = a_from.uuid
-         LEFT JOIN address a_to ON d.to_address_uuid = a_to.uuid
+         FROM dbo.delivery d
+         LEFT JOIN dbo.address a_from ON d.from_address_uuid = a_from.uuid
+         LEFT JOIN dbo.address a_to ON d.to_address_uuid = a_to.uuid
          WHERE a_from.country_code IS NOT NULL
              AND a_to.country_code IS NOT NULL
              AND d.price IS NOT NULL

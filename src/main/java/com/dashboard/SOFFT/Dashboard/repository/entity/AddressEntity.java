@@ -17,13 +17,13 @@ public class AddressEntity {
    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
    private String uuid;
 
-   @Column(name = "contactAddressId")
+   @Column(name = "contact_address_id")
    private Integer contactAddressId;
 
-   @Column(name = "companyName", nullable = false, length = 50)
+   @Column(name = "company_name", nullable = false, length = 50)
    private String companyName;
 
-   @Column(name = "countryCode", length = 5)
+   @Column(name = "country_code", length = 5)
    private String countryCode;
 
    @Column(name = "city", length = 50)
@@ -32,7 +32,7 @@ public class AddressEntity {
    @Column(name = "street", length = 60)
    private String street;
 
-   @Column(name = "zipCode", length = 10)
+   @Column(name = "zip_code", length = 10)
    private String zipCode;
 
    @Column(name = "area", length = 10)
@@ -52,6 +52,6 @@ public class AddressEntity {
    @JoinColumn(name = "customer_company_uuid", nullable = true)
    private CustomerCompanyEntity customerCompany;
 
-   @Column(name = "geocodeStatus")
+   @Column(name = "geocode_status")
    private String geocodeStatus;
 }

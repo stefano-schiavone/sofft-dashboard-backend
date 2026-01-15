@@ -18,24 +18,24 @@ public class DeliveryEntity {
 
    // Many deliveries can reference one "from" address
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "fromAddress_uuid", referencedColumnName = "uuid", nullable = false)
+   @JoinColumn(name = "from_address_uuid", referencedColumnName = "uuid", nullable = false)
    private AddressEntity fromAddress;
 
    // Many deliveries can reference one "to" address
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "toAddress_uuid", referencedColumnName = "uuid", nullable = false)
+   @JoinColumn(name = "to_address_uuid", referencedColumnName = "uuid", nullable = false)
    private AddressEntity toAddress;
 
    @Column(name = "incoterm", length = 10)
    private String incoterm;
 
-   @Column(name = "destinationCountryCode", length = 10)
+   @Column(name = "destination_country_code", length = 10)
    private String destinationCountryCode;
 
-   @Column(name = "transportDays")
+   @Column(name = "transport_days")
    private Integer transportDays;
 
-   @Column(name = "originalPrice")
+   @Column(name = "original_price")
    private Double originalPrice;
 
    @Column(name = "price")

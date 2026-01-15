@@ -17,10 +17,10 @@ public class DepotEntity {
    private String uuid = UUID.randomUUID().toString();
 
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "salesOffer_uuid", referencedColumnName = "uuid")
+   @JoinColumn(name = "sales_offer_uuid", referencedColumnName = "uuid")
    private SalesOfferEntity salesOffer;
 
-   @Column(name = "depotId")
+   @Column(name = "depot_id")
    private Integer depotId;
 
    @Column(name = "name", length = 100)

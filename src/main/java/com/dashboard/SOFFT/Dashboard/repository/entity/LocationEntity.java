@@ -16,10 +16,10 @@ public class LocationEntity {
    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
    private String uuid = UUID.randomUUID().toString();
 
-   @Column(name = "isAllowToPickup")
+   @Column(name = "is_allow_to_pickup")
    private Boolean isAllowToPickup;
 
-   @Column(name = "isAllowToView")
+   @Column(name = "is_allow_to_view")
    private Boolean isAllowToView;
 
    @ManyToOne(fetch = FetchType.LAZY)

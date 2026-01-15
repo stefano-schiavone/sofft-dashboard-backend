@@ -10,10 +10,10 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PortRepository extends JpaRepository<PortEntity, String> {
-    @Query(value = """
-                SELECT p.*
-                FROM port p
-                WHERE p.country_code IS NULL OR p.country_code = ''
-            """, nativeQuery = true)
-    List<PortEntity> findPortsWithMissingCountryCode();
+   @Query(value = """
+             SELECT p.*
+             FROM dbo.port p
+             WHERE p.country_code IS NULL OR p.country_code = ''
+         """, nativeQuery = true)
+   List<PortEntity> findPortsWithMissingCountryCode();
 }

@@ -18,11 +18,11 @@ public class ShippingEntity {
 
    // Port of Loading
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "portOfLoading", referencedColumnName = "uuid", nullable = false)
+   @JoinColumn(name = "port_of_loading", referencedColumnName = "uuid", nullable = false)
    private PortEntity portOfLoading;
 
    // Port of Destination
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "portOfDestination", referencedColumnName = "uuid", nullable = false)
+   @JoinColumn(name = "port_of_destination", referencedColumnName = "uuid", nullable = false)
    private PortEntity portOfDestination;
 }

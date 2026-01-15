@@ -20,7 +20,7 @@ public class SalesOfferLineEntity {
    @Column(name = "status")
    private Integer status;
 
-   @Column(name = "reservedUntil")
+   @Column(name = "reserved_until")
    private LocalDateTime reservedUntil;
 
    @ManyToOne(fetch = FetchType.LAZY)
@@ -28,7 +28,7 @@ public class SalesOfferLineEntity {
    private ProductEntity product;
 
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "productPrice_uuid", referencedColumnName = "uuid")
+   @JoinColumn(name = "product_price_uuid", referencedColumnName = "uuid")
    private PriceEntity productPrice;
 
    @ManyToOne(fetch = FetchType.LAZY)
@@ -38,50 +38,50 @@ public class SalesOfferLineEntity {
    @Column(name = "note", columnDefinition = "TEXT")
    private String note;
 
-   @Column(name = "financingType", length = 50)
+   @Column(name = "financing_type", length = 50)
    private String financingType;
 
-   @Column(name = "isProductSeenPhysically")
+   @Column(name = "is_product_seen_physically")
    private Boolean isProductSeenPhysically;
 
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "crossSellProducts_uuid", referencedColumnName = "uuid")
+   @JoinColumn(name = "cross_sell_products_uuid", referencedColumnName = "uuid")
    private CrossSellProductEntity crossSellProducts;
 
-   @Column(name = "ticketId")
+   @Column(name = "ticket_id")
    private Integer ticketId;
 
-   @Column(name = "statusDescription", length = 20)
+   @Column(name = "status_description", length = 20)
    private String statusDescription;
 
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "customerCompany_uuid", referencedColumnName = "uuid")
+   @JoinColumn(name = "customer_company_uuid", referencedColumnName = "uuid")
    private CustomerCompanyEntity customerCompany;
 
-   @Column(name = "createdAt")
+   @Column(name = "created_at")
    private LocalDateTime createdAt;
 
-   @Column(name = "updatedAt")
+   @Column(name = "updated_at")
    private LocalDateTime updatedAt;
 
-   @Column(name = "expiresAt")
+   @Column(name = "expires_at")
    private LocalDateTime expiresAt;
 
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "totalPriceExcludingVat_uuid", referencedColumnName = "uuid")
+   @JoinColumn(name = "total_price_excluding_vat_uuid", referencedColumnName = "uuid")
    private PriceEntity totalPriceExcludingVat;
 
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "priceBreakdown_uuid", referencedColumnName = "uuid")
+   @JoinColumn(name = "price_breakdown_uuid", referencedColumnName = "uuid")
    private PriceBreakdownEntity priceBreakdown;
 
-   @Column(name = "leasingCompanyId")
+   @Column(name = "leasing_company_id")
    private Integer leasingCompanyId;
 
-   @Column(name = "vatRatePercent")
+   @Column(name = "vat_rate_percent")
    private Double vatRatePercent;
 
-   @Column(name = "isDepositApplicable")
+   @Column(name = "is_deposit_applicable")
    private Boolean isDepositApplicable;
 
    @Column(name = "agreements", columnDefinition = "TEXT")

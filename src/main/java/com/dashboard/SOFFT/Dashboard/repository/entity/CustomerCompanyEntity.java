@@ -21,10 +21,10 @@ public class CustomerCompanyEntity {
    @Column(name = "name", nullable = false, length = 60)
    private String name;
 
-   @Column(name = "vatNumber", length = 50)
+   @Column(name = "vat_number", length = 50)
    private String vatNumber;
 
-   @Column(name = "companyContactId")
+   @Column(name = "company_contact_id")
    private Integer companyContactId;
 
    // One CustomerCompany can have many Addresses

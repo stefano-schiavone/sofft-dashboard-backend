@@ -17,7 +17,7 @@ public class PersonEntity {
    private String uuid = UUID.randomUUID().toString();
 
    // Simplified ID
-   @Column(name = "personContactId")
+   @Column(name = "person_contact_id")
    private int personContactId;
 
    @Column(name = "name", nullable = false, length = 50)
@@ -26,6 +26,6 @@ public class PersonEntity {
    @Column(name = "email", length = 50)
    private String email;
 
-   @Column(name = "phoneNumber")
+   @Column(name = "phone_number")
    private int phoneNumber;
 }

@@ -20,10 +20,10 @@ public class ProductEntity {
    @Column(name = "id")
    private Integer id;
 
-   @Column(name = "truckId")
+   @Column(name = "truck_id")
    private Integer truckId;
 
-   @Column(name = "productType", length = 50)
+   @Column(name = "product_type", length = 50)
    private String productType;
 
    @Column(name = "brand", length = 50)
@@ -38,7 +38,7 @@ public class ProductEntity {
    @Column(name = "configuration", length = 50)
    private String configuration;
 
-   @Column(name = "imageUrl", length = 2096)
+   @Column(name = "image_url", length = 2096)
    private String imageUrl;
 
    @Column(name = "status", length = 50)
@@ -47,16 +47,16 @@ public class ProductEntity {
    @Column(name = "color", length = 20)
    private String color;
 
-   @Column(name = "firstRegistrationDate")
+   @Column(name = "first_registration_date")
    private LocalDateTime firstRegistrationDate;
 
-   @Column(name = "productionDate")
+   @Column(name = "production_date")
    private LocalDateTime productionDate;
 
    @Column(name = "mileage")
    private Integer mileage;
 
-   @Column(name = "enginePower")
+   @Column(name = "engine_power")
    private Double enginePower;
 
    @Column(name = "licenseplate", length = 20)

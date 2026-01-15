@@ -17,7 +17,7 @@ public class CrossSellProductEntity {
    private String uuid = UUID.randomUUID().toString();
 
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "originalPrice_uuid", referencedColumnName = "uuid")
+   @JoinColumn(name = "original_price_uuid", referencedColumnName = "uuid")
    private PriceEntity originalPrice;
 
    @ManyToOne(fetch = FetchType.LAZY)
@@ -31,6 +31,6 @@ public class CrossSellProductEntity {
    private String type; // document/service/product/other
 
    @ManyToOne(fetch = FetchType.LAZY)
-   @JoinColumn(name = "salesOfferLine_uuid", referencedColumnName = "uuid")
+   @JoinColumn(name = "sales_offer_line_uuid", referencedColumnName = "uuid")
    private SalesOfferLineEntity salesOfferLine;
 }

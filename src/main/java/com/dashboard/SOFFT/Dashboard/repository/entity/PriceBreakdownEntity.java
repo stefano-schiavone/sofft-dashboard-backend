@@ -17,7 +17,7 @@ public class PriceBreakdownEntity {
    @Column(name = "uuid", nullable = false, unique = true, updatable = false)
    private String uuid = UUID.randomUUID().toString();
 
-   @Column(name = "itemsTotal", precision = 18, scale = 2)
+   @Column(name = "items_total", precision = 18, scale = 2)
    private BigDecimal itemsTotal;
 
    @Column(name = "discount", precision = 18, scale = 2)
