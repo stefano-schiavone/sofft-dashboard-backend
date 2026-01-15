@@ -880,13 +880,12 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          @Param("endDate") LocalDateTime endDate);
 
    @Query(value = """
-         SELECT a.country_code
-         FROM sales_offer so
-         INNER JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
-         LEFT JOIN address a ON a.customer_company_uuid = so.customer_company_uuid
-         WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-           AND (:endDate IS NULL OR so.created_at <= :endDate)
-         """, nativeQuery = true)
+                  SELECT a.country_code
+                  FROM sales_offer so
+                  INNER JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
+                  LEFT JOIN address a ON a.customer_company_uuid = so.customer_company_uuid
+         WHERE (CAST(:startDate AS timestamp) IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
+           AND (CAST(:endDate   AS timestamp) IS NULL OR so.created_at <= CAST(:endDate   AS timestamp))         """, nativeQuery = true)
    List<String> GetSalesOfferLocationsByDate(
          @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
