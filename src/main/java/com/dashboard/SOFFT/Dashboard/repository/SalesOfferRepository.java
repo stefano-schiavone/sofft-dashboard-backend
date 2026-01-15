@@ -629,8 +629,8 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
            SELECT sp.name
            FROM sales_offer so
            JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
-           WHERE (:startDate IS NULL OR so.created_at >= :startDate)
-             AND (:endDate IS NULL OR so.created_at <= :endDate)
+           WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
+             AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
              AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid IN (
                SELECT value FROM unnest(string_to_array(:salesPersonUuidsStr, ',')) AS value
              ))
