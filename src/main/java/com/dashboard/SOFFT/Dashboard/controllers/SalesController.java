@@ -13,7 +13,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/sales")
+@RequestMapping("/api/sales")
 @AllArgsConstructor
 public class SalesController {
    private final ISalesService salesService;
