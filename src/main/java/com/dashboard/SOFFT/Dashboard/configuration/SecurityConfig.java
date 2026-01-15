@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/login", "/ws/**", "/api/ai/**", "/api/addresses/stream")
                         .permitAll()
+                        // .requestMatchers("/api/**").authenticated()
                         .anyRequest()
                         .authenticated())
 
