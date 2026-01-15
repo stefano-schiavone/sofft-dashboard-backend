@@ -141,7 +141,7 @@ public class DashboardService {
          String vehicleTypes,
          String incoterms) {
       // Top sales person
-      String topSalesPerson = salesPersonRepository.findTopSalesPersonNameByOfferCount(
+      String topSalesPerson = salesOfferRepository.findTopSalesPersonNameByOfferCount(
             startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms);
       if (topSalesPerson == null)
          topSalesPerson = "No data yet";
