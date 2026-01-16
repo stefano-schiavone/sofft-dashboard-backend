@@ -673,18 +673,14 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          @Param("incotermsStr") String incotermsStr);
 
    @Query(value = """
-                  SELECT a.country_code
-                  FROM sales_offer so
-                  JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
-                  JOIN address a ON a.customer_company_uuid = cc.uuid
-                  WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
-                    AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
-         )
-                    AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
-                  GROUP BY a.country_code
-                  ORDER BY COUNT(so.uuid) DESC
-                  LIMIT 1
-                  """, nativeQuery = true)
+         SELECT a.country_code
+         FROM sales_offer so
+         JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
+         JOIN address a ON a.customer_company_uuid = cc.uuid
+         GROUP BY a.country_code
+         ORDER BY COUNT(so.uuid) DESC
+         LIMIT 1
+         """, nativeQuery = true)
    String findTopCountryWithMostOffers();
 
    @Query(value = """
