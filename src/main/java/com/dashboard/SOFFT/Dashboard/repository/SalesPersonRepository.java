@@ -28,8 +28,8 @@ public interface SalesPersonRepository extends JpaRepository<SalesPersonEntity, 
          SELECT sp.name
          FROM sales_offer so
          JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
-         WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-           AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+         WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at))
            AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
            AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                SELECT cc.uuid
