@@ -140,53 +140,65 @@ public class DashboardService {
          String vehicleBrands,
          String vehicleTypes,
          String incoterms) {
+
+      System.out.println("ARRIVED AT SERVICE");
+      System.out.println("startDate: " + startDate);
+      System.out.println("endDate: " + endDate);
       // Top sales person
       String topSalesPerson = salesOfferRepository.findTopSalesPersonNameByOfferCount(
             startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms);
       if (topSalesPerson == null)
          topSalesPerson = "No data yet";
 
-      // Top country by offers
-      String topCountryOffersCode = salesOfferRepository.findTopCountryWithMostOffers(
+      System.out.println("DID FIRST QUERY");
 
-      );
+      // Top country by offers
+      String topCountryOffersCode = salesOfferRepository.findTopCountryWithMostOffers();
       String topCountryByOffers = (topCountryOffersCode == null)
             ? "No data yet"
             : convertCountryCode(topCountryOffersCode);
+      System.out.println("DID SECOND QUERY");
 
       // Offers created
       Long offersCreated = salesOfferRepository.offersCreated(
             startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms);
       if (offersCreated == null)
          offersCreated = 0L;
+      System.out.println("DID THIRD QUERY");
 
       // Average offer value
       Double averageOfferValue = salesOfferRepository.averageOfferValue(
             startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms);
       if (averageOfferValue == null)
          averageOfferValue = 0.0;
+      System.out.println("DID 4 QUERY");
 
       // Top vehicle category by value
       String topVehicleCategoryByValue = salesOfferRepository.topVehicleCategoryByValue(
             startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms);
       if (topVehicleCategoryByValue == null)
          topVehicleCategoryByValue = "No data yet";
+      System.out.println("DID 5 QUERY");
 
       // Offers Over Time (line chart)
       List<OffersOverTimeDTO> offersOverTime = getOffersOverTime(
             startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms);
+      System.out.println("DID 6 QUERY");
 
       // Offers Per Salesman (bar chart)
       List<OffersPerSalesmanDTO> offersPerSalesman = getOffersPerSalesman(
             startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms);
+      System.out.println("DID 7 QUERY");
 
       // Offers Per Country (bar chart)
       List<OffersPerCountryDTO> offersPerCountry = getOffersPerCountry(
             startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms);
+      System.out.println("DID 8 QUERY");
 
       // Offers Value Over Time (line chart)
       List<OffersValueOverTimeDTO> offersValueOverTime = getOffersValueOverTime(
             startDate, endDate, salesPersonUuids, countryCodes, vehicleBrands, vehicleTypes, incoterms);
+      System.out.println("DID 9 QUERY");
 
       KPIsDashboardData kpis = new KPIsDashboardData(
             topSalesPerson,

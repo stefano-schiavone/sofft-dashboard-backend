@@ -50,6 +50,8 @@ public class DashboardController {
          @RequestParam(required = false) List<String> vehicleBrands,
          @RequestParam(required = false) List<String> vehicleTypes,
          @RequestParam(required = false) List<String> incoterms) {
+      System.out.println("REQUEST ARRIVED AT CONTROLLER");
+
       if (startDate == null)
          startDate = LocalDateTime.of(1900, 1, 1, 0, 0);
       if (endDate == null)
