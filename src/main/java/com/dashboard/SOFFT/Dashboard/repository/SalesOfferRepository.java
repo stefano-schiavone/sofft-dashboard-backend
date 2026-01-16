@@ -124,8 +124,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
    @Query(value = """
          SELECT COUNT(*)
          FROM sales_offer
-         WHERE (CAST(:startDate AS timestamp) IS NULL OR created_at >= CAST(:startDate AS timestamp))
-           AND (CAST(:endDate   AS timestamp) IS NULL OR created_at <= CAST(:endDate   AS timestamp))
+         WHERE (CAST(so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (CAST(so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
          """, nativeQuery = true)
    long countOffersByDateRange(@Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate);
 
@@ -134,8 +135,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          SELECT to_char(created_at, 'YYYY-MM') AS month,
                 COUNT(*) AS totalOffers
          FROM sales_offer
-         WHERE (CAST(:startDate AS timestamp) IS NULL OR created_at >= CAST(:startDate AS timestamp))
-           AND (CAST(:endDate   AS timestamp) IS NULL OR created_at <= CAST(:endDate   AS timestamp))
+         WHERE (CAST(so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (CAST(so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
          GROUP BY to_char(created_at, 'YYYY-MM')
          ORDER BY month
          """, nativeQuery = true)
@@ -400,8 +402,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
                     COUNT(DISTINCT so.uuid) AS offersCount
              FROM sales_offer so
              JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
-             WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-               AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+             WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+               AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
                AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
                AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                        SELECT cc.uuid
@@ -445,8 +448,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
              FROM sales_offer so
              LEFT JOIN customer_company cc ON cc.uuid = so.customer_company_uuid
              LEFT JOIN address a ON a.customer_company_uuid = cc.uuid
-             WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-               AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+             WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+               AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
                AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
                AND (:countryCodesStr IS NULL OR a.country_code = ANY(string_to_array(:countryCodesStr, ',')))
                AND (:vehicleBrandsStr IS NULL OR so.uuid IN (
@@ -485,8 +489,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
                  SUM(p.amount) AS total_offer_value
              FROM sales_offer so
              JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-             WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-               AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+             WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+               AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
                AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
                AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                        SELECT cc.uuid
@@ -530,8 +535,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
                  SUM(p.amount) AS total_offer_value
              FROM sales_offer so
              JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-             WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-               AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+             WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+               AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
                AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
                AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                        SELECT cc.uuid
@@ -575,8 +581,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
              SUM(p.amount) AS total_offer_value
          FROM sales_offer so
          JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-         WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-           AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+         WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
            AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
            AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                    SELECT cc.uuid
@@ -629,8 +636,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          SELECT sp.name
          FROM sales_offer so
          JOIN sales_person sp ON sp.uuid = so.sales_person_uuid
-         WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-           AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+         WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
            AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
            AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                    SELECT cc.uuid FROM customer_company cc
@@ -670,8 +678,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          FROM sales_offer so
          JOIN customer_company cc ON so.customer_company_uuid = cc.uuid
          JOIN address a ON a.customer_company_uuid = cc.uuid
-         WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-           AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+         WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
            AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
          GROUP BY a.country_code
          ORDER BY COUNT(so.uuid) DESC
@@ -682,8 +691,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
    @Query(value = """
          SELECT COUNT(DISTINCT so.uuid)
          FROM sales_offer so
-         WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-           AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+         WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
            AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
            AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                    SELECT cc.uuid FROM customer_company cc
@@ -719,8 +729,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          SELECT AVG(p.amount) AS average_offer_value_c
          FROM sales_offer so
          JOIN price p ON p.uuid = so.total_price_excluding_vat_uuid
-         WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-           AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+         WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
            AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
            AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                    SELECT cc.uuid FROM customer_company cc
@@ -758,8 +769,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          JOIN product p ON p.uuid = sol.product_uuid
          JOIN price pr ON pr.uuid = sol.product_price_uuid
          JOIN delivery d ON d.uuid = sol.delivery_uuid
-         WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-           AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+         WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
            AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
            AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                    SELECT cc.uuid FROM customer_company cc
@@ -784,8 +796,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          SELECT CAST(so.created_at AS DATE) AS period,
                 COUNT(DISTINCT so.uuid) AS offers_count
          FROM sales_offer so
-         WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-           AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+         WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
            AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
            AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                    SELECT cc.uuid FROM customer_company cc
@@ -823,8 +836,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          SELECT to_char(so.created_at, 'YYYY-MM') AS period,
                 COUNT(DISTINCT so.uuid) AS offers_count
          FROM sales_offer so
-         WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-           AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+         WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
            AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
            AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                    SELECT cc.uuid FROM customer_company cc
@@ -862,8 +876,9 @@ public interface SalesOfferRepository extends JpaRepository<SalesOfferEntity, UU
          SELECT CAST(EXTRACT(YEAR FROM so.created_at) AS text) AS period,
                 COUNT(DISTINCT so.uuid) AS offers_count
          FROM sales_offer so
-         WHERE (:startDate IS NULL OR so.created_at >= CAST(:startDate AS timestamp))
-           AND (:endDate IS NULL OR so.created_at <= CAST(:endDate AS timestamp))
+         WHERE so.created_at >= COALESCE(CAST(:startDate AS timestamp), so.created_at)
+           AND (so.created_at <= COALESCE(CAST(:endDate AS timestamp), so.created_at)
+)
            AND (:salesPersonUuidsStr IS NULL OR so.sales_person_uuid = ANY(string_to_array(:salesPersonUuidsStr, ',')))
            AND (:countryCodesStr IS NULL OR so.customer_company_uuid IN (
                    SELECT cc.uuid FROM customer_company cc

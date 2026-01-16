@@ -30,39 +30,42 @@ public interface ProductRepository extends JpaRepository<ProductEntity, String> 
    @Query("SELECT p.model, COUNT(p) FROM ProductEntity p WHERE LOWER(p.brand) = LOWER(:brand) GROUP BY p.model")
    List<Object[]> findModelCountsByBrand(@Param("brand") String brand);
 
-   // --- FIXED casting for JOIN: sol.product_uuid is varchar, p.uuid is uuid
-   @Query(value = "SELECT p.product_type, p.brand, SUM(price.amount) AS revenue " +
-         "FROM sales_offer_line sol " +
-         "JOIN product p ON p.uuid = sol.product_uuid::uuid " +
-         "JOIN price price ON price.uuid = sol.product_price_uuid::uuid " +
-         "WHERE sol.status_description = 'Approved' " +
-         "GROUP BY p.product_type, p.brand " +
-         "ORDER BY revenue DESC " +
-         "LIMIT 5", nativeQuery = true)
+   // --- FIX FOR REPO: JOIN on VARCHAR keys, NO casting!
+   @Query(value = """
+         SELECT p.product_type, p.brand, SUM(price.amount) AS revenue
+         FROM sales_offer_line sol
+         JOIN product p ON p.uuid = sol.product_uuid
+         JOIN price price ON price.uuid = sol.product_price_uuid
+         WHERE sol.status_description = 'Approved'
+         GROUP BY p.product_type, p.brand
+         ORDER BY revenue DESC
+         LIMIT 5
+         """, nativeQuery = true)
    List<Object[]> getTopFiveProductsByRevenue();
 
-   // --- FIXED casting for JOIN: sol.product_uuid is varchar, p.uuid is uuid
-   @Query(value = "SELECT p.product_type, p.brand, COUNT(p.uuid) AS occurrences " +
-         "FROM sales_offer_line sol " +
-         "JOIN cross_sell_products p ON p.uuid = sol.product_uuid::uuid " +
-         "WHERE sol.status_description = 'Approved' " +
-         "GROUP BY p.product_type, p.brand " +
-         "ORDER BY occurrences DESC " +
-         "LIMIT 5", nativeQuery = true)
+   @Query(value = """
+         SELECT p.product_type, p.brand, COUNT(p.uuid) AS occurrences
+         FROM sales_offer_line sol
+         JOIN cross_sell_products p ON p.uuid = sol.product_uuid
+         WHERE sol.status_description = 'Approved'
+         GROUP BY p.product_type, p.brand
+         ORDER BY occurrences DESC
+         LIMIT 5
+         """, nativeQuery = true)
    List<Object[]> getTopFiveProductsSales();
 
-   // --- FIXED casting for JOIN: s.product_price_uuid is varchar, p.uuid is uuid
-   @Query(value = "SELECT " +
-         "CAST(s.created_at AS DATE) AS date, " +
-         "SUM(p.amount) AS total_revenue " +
-         "FROM dbo.sales_offer_line AS s " +
-         "JOIN dbo.price AS p ON p.uuid = s.product_price_uuid::uuid " +
-         "WHERE s.status_description = 'Approved' " +
-         "GROUP BY CAST(s.created_at AS DATE) " +
-         "ORDER BY date;", nativeQuery = true)
+   @Query(value = """
+         SELECT
+             CAST(s.created_at AS DATE) AS date,
+             SUM(p.amount) AS total_revenue
+         FROM dbo.sales_offer_line AS s
+         JOIN dbo.price AS p ON p.uuid = s.product_price_uuid
+         WHERE s.status_description = 'Approved'
+         GROUP BY CAST(s.created_at AS DATE)
+         ORDER BY date
+         """, nativeQuery = true)
    List<Object[]> getRevenueOverTime();
 
-   // --- FIXED casting for JOINs
    @Query(value = """
          SELECT
              p.product_type,
@@ -75,12 +78,12 @@ public interface ProductRepository extends JpaRepository<ProductEntity, String> 
              ) AS conversion_rate_percent,
              AVG(pr.amount) AS avg_price
          FROM sales_offer so
-         JOIN sales_offer_line sol ON so.uuid::uuid = sol.sales_offer_uuid::uuid
-         JOIN product p ON sol.product_uuid::uuid = p.uuid
-         LEFT JOIN sales_offer_orders soo ON so.uuid::uuid = soo.sales_offer_uuid::uuid
-         LEFT JOIN price pr ON sol.product_price_uuid::uuid = pr.uuid
+         JOIN sales_offer_line sol ON so.uuid = sol.sales_offer_uuid
+         JOIN product p ON sol.product_uuid = p.uuid
+         LEFT JOIN sales_offer_orders soo ON so.uuid = soo.sales_offer_uuid
+         LEFT JOIN price pr ON sol.product_price_uuid = pr.uuid
          GROUP BY p.product_type
-         ORDER BY conversion_rate_percent DESC;
+         ORDER BY conversion_rate_percent DESC
          """, nativeQuery = true)
    List<Object[]> productTypePerformance();
 }
