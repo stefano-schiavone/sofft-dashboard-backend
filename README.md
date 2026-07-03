@@ -1,126 +1,97 @@
-# SOFFT Dashboard Backend
+# SOFFT Dashboard — Backend
 
+The API server for the SOFFT/BAS World dashboard. It exposes sales, offers, orders, delivery, vehicle, and product data to the [frontend](../sofft-dashboard-frontend), handles authentication, and generates AI-based reports.
 
+## Features
 
-## Getting started
+- REST endpoints for sales, offers, orders, deliveries, vehicles, products, addresses, and salespeople
+- JWT-based authentication
+- Anomaly detection endpoint for flagging unusual sales activity
+- AI report generation via Spring AI + OpenAI
+- Real-time updates over WebSocket
+- Fake data generation for development (Datafaker)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Tech Stack
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **Java 21** + **Spring Boot 3.5**
+- **Spring Web**, **Spring Data JPA** — REST API and persistence
+- **Spring Security** + **JJWT** — authentication
+- **Spring AI** (`spring-ai-openai-spring-boot-starter`) — OpenAI integration for AI reports
+- **PostgreSQL** / **MSSQL** — database drivers
+- **Spring WebSocket** — live data
+- **Caffeine** — caching
+- **gRPC** / **Protobuf** — internal service communication
+- **MapStruct** + **Lombok** — entity/DTO mapping and boilerplate reduction
+- **Datafaker** — fake data generation
+- **Gradle** — build tool
+- **Docker** — containerized build and run
 
-## Add your files
+## Getting Started
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+### Prerequisites
 
-```
-cd existing_repo
-git remote add origin https://git.fhict.nl/I558150/sofft-dashboard-backend.git
-git branch -M main
-git push -uf origin main
-```
+- JDK 21
+- An OpenAI API key (for AI report features)
 
-## Integrate with your tools
+### OpenAI API key
 
-- [ ] [Set up project integrations](https://git.fhict.nl/I558150/sofft-dashboard-backend/-/settings/integrations)
+Each developer needs their own key:
 
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
-
-
-
-
-
-
-## Spring Ai Setup
-## AI integration with Spring aI (OpenAI)
-
-This project uses **Spring AI** to connect our backend to **OpenAI**'s large language models (ChatGPT).  
-It allows us to generate AI-based responses, summaries, or reports that we can use in our dashboard.
-
-## How it works
-
-- We're using `spring-ai-openai-spring-boot-starter` to integrate with OpenAI.
-- Spring Boot connects to OpenAI via a secure API key (never hardcoded).
-- Prompts are sent from our backend (Java) and AI responses are returned for display or processing.
-
-## Setting up your own OpenAI API key
-Each developer needs their own API key to use OpenAI with Spring aI.
-
-## Steps to get your API key:
-1. Go to: [https://platform.openai.com/account/api-keys] (https://platform.openai.com/account/api-keys)
-2. Login or create an account (the free plan gives access to GPT 3.5).
+1. Go to [platform.openai.com/account/api-keys](https://platform.openai.com/account/api-keys)
+2. Log in or create an account
 3. Click "Create new secret key"
-4. Copy the key (it starts with `sk-...`) and store it somewhere safe
+4. Copy the key (starts with `sk-...`) and keep it somewhere safe
 
-## Running the backend with your key
+### Configuration
 
-# 🔸 Option 1 — Set it in the terminal (PowerShell)
+Create a `.env` file in the project root, e.g.:
 
-Before running the backend, set the key in the terminal with this command:
-$env:OPENAI_API_KEY="sk-xxxxx-your-real-api-key-here"
+```
+OPENAI_API_KEY=sk-xxxxx-your-real-api-key-here
+```
+
+`bootRun` automatically loads variables from `.env`.
+
+### Run
+
+```bash
+./gradlew bootRun
+```
+
+The app starts on port `9090` (see `Dockerfile.dev`).
+
+### Build
+
+```bash
+./gradlew build
+```
+
+### Test
+
+```bash
+./gradlew test
+```
+
+### Run with Docker
+
+```bash
+docker build -f Dockerfile.dev -t sofft-dashboard-backend .
+docker run -p 9090:9090 --env-file .env sofft-dashboard-backend
+```
+
+## Project Structure
+
+```
+src/main/java/com/dashboard/SOFFT/Dashboard/
+  configuration/   # Spring configuration (security, CORS, etc.)
+  controllers/     # REST endpoints
+  dto/             # Data transfer objects
+  enums/           # Enum types
+  filters/         # Servlet filters (e.g. JWT auth filter)
+  model/           # Domain models
+  repository/      # JPA repositories, entities, mappers, projections
+  services/        # Business logic
+src/main/java/com/dashboard/SOFFT/dataFaker/  # Fake data generation for dev
+src/main/proto/    # gRPC/Protobuf definitions
+src/main/resources/ # application.properties, seed data
+```
